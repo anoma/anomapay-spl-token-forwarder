@@ -2,7 +2,7 @@
 
 ## Events
 
-The forwarder emits its events as the adapter emits its own ([solana-protocol-adapter's `docs/INTEGRATION.md`](https://github.com/anoma/solana-protocol-adapter/blob/anthony/arm-v2-port/solana-pa-prototype/docs/INTEGRATION.md)): as inner instructions whose program is the forwarder, with the same tag, discriminator and Borsh layout.
+The forwarder emits its events as the adapter emits its own ([solana-protocol-adapter's `docs/INTEGRATION.md`](https://github.com/anoma/solana-protocol-adapter/blob/main/solana-pa-prototype/docs/INTEGRATION.md)): as inner instructions whose program is the forwarder, with the same tag, discriminator and Borsh layout.
 
 - During a settlement's wrap or unwrap call: `Wrapped { token, from, amount: u64 }` and `Unwrapped { token, to, amount: u64 }`, the EVM forwarder's events, `token` being the SPL mint.
 - From its own instructions: `Initialized { version: u64 }`, `OwnershipTransferred { previous_owner, new_owner }` (`initialize` from the zero key, `transfer_ownership`, `renounce_ownership` to the zero key) and `Upgraded { implementation_hash: [u8;32] }` (`upgrade`, as the adapter's `Upgraded`). `initialize` emits `OwnershipTransferred` before `Initialized`, as the EVM forwarder's initializer does.
