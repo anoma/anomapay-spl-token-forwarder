@@ -122,7 +122,7 @@ async fn settles_a_wrap_the_escrow_receives_the_tokens_and_the_nonce_is_used() -
     anyhow::ensure!(
         event.token == forwarder.mint
             && event.from == forwarder.user.pubkey()
-            && event.amount == AMOUNT,
+            && event.amount == u128::from(AMOUNT),
         "the Wrapped event {event:?} is not the wrap of {AMOUNT}"
     );
 

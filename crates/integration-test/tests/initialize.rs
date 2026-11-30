@@ -156,6 +156,28 @@ async fn refuses_a_zero_logic_ref() -> anyhow::Result<()> {
     .await
 }
 
+// Mirrors OpenZeppelin's initializer: a second initialize reverts with
+// InvalidInitialization, whoever signs it, and leaves the config as it was.
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_a_second_initialize() -> anyhow::Result<()> {
+    let (env, program) = setup::deployed(Build::Production).await?;
+    let owner = Keypair::new().pubkey();
+    env.send(&[initialize(&env, &program, &owner)], &[]).await?;
+    let before = config(&env, &program).await?;
+
+    let successor = Keypair::new().pubkey();
+    expect_integration_panic(Needle::Static("Error Code: InvalidInitialization."))(
+        env.send(&[initialize(&env, &program, &successor)], &[])
+            .await,
+    )?;
+    let after = config(&env, &program).await?;
+    anyhow::ensure!(
+        same(&after, &before),
+        "a refused second initialize changed the config from {before:?} to {after:?}"
+    );
+    Ok(())
+}
+
 // Mirrors ForwarderBase.t.sol getProtocolAdapter/getLogicRef.
 // Mirrors OpenZeppelin's initializer: the owner is set and announced first
 // (OwnershipTransferred from the zero address), then the config records the
