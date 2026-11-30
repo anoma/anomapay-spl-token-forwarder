@@ -1632,7 +1632,7 @@ dependencies = [
 [[package]]
 name = "anoma-pa-solana-integration-test"
 version = "0.11.0"
-source = "git+https://github.com/anoma/solana-protocol-adapter?rev=0f82c0a2db2da376cd0355763ba490febe72daef#0f82c0a2db2da376cd0355763ba490febe72daef"
+source = "git+https://github.com/anoma/solana-protocol-adapter?rev=2d29bf4cc4cd0b01a5e92cc2e6f295de8f213df0#2d29bf4cc4cd0b01a5e92cc2e6f295de8f213df0"
 dependencies = [
  "anchor-lang 1.2.2",
  "anoma-pa-solana-client 0.13.0",
