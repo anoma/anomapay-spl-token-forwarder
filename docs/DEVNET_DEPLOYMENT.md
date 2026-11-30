@@ -1,6 +1,6 @@
 # Devnet Deployment Record
 
-Live state is always what `./scripts/dev.sh status --cluster devnet` reports; this file records what was deployed, by whom, and when. Update it after every deploy, upgrade, initialization or teardown. The adapter's record, and the settlement lookup table's, are the adapter repository's [docs/DEVNET_DEPLOYMENT.md](https://github.com/anoma/solana-protocol-adapter/blob/anthony/arm-v2-port/solana-pa-prototype/docs/DEVNET_DEPLOYMENT.md). The operations recorded below until 2026-10-04 ran from the adapter repository, where the forwarder lived, as `dev.sh <command> stf` and `dev.sh forwarder <command>`.
+Live state is always what `./scripts/dev.sh status --cluster devnet` reports; this file records what was deployed, by whom, and when. Update it after every deploy, upgrade, initialization or teardown. The adapter's record, and the settlement lookup table's, are the adapter repository's [docs/DEVNET_DEPLOYMENT.md](https://github.com/anoma/solana-protocol-adapter/blob/main/solana-pa-prototype/docs/DEVNET_DEPLOYMENT.md). The operations recorded below until 2026-10-04 ran from the adapter repository, where the forwarder lived, as `dev.sh <command> stf` and `dev.sh forwarder <command>`.
 
 **Record last verified:** 2026-11-19
 
