@@ -23,7 +23,7 @@ import {
   returnedString,
   SplTokenForwarderInstance,
 } from "./contract.js";
-import { BindingsError } from "./error.js";
+import { BindingsError, ContractError } from "./error.js";
 import {
   deriveForwarderConfigPda,
   deriveForwarderEscrowAuthority,
@@ -34,13 +34,13 @@ import {
 const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 
-/** The error `f` throws, which must be a `BindingsError`. */
-function bindingsError(f: () => unknown): BindingsError {
+/** The error `f` throws, which must be a `BindingsError` or a `ContractError`. */
+function bindingsError(f: () => unknown): BindingsError | ContractError {
   try {
     f();
   } catch (error) {
-    expect(error).toBeInstanceOf(BindingsError);
-    return error as BindingsError;
+    expect(error instanceof BindingsError || error instanceof ContractError, String(error)).toBe(true);
+    return error as BindingsError | ContractError;
   }
   throw new Error("no error was thrown");
 }
@@ -232,7 +232,7 @@ describe("the instances' builders", () => {
 describe("the instances' reads", () => {
   // Nothing listens on port 1, so every request fails: each read names what
   // it fetched, so every read is the one the read fetches its answer from.
-  it("fail with RpcTransportError when the RPC cannot answer, naming what they read", async () => {
+  it("fail with TransportError when the RPC cannot answer, naming what they read", async () => {
     const production = new SplTokenForwarderInstance(key(9), rpc);
     const emergency = new EmergencyMigratingSplTokenForwarderInstance(key(9), rpc);
     for (const [what, read] of [
@@ -249,8 +249,8 @@ describe("the instances' reads", () => {
     ] as const) {
       const e = await read().catch((error: unknown) => error);
       console.log(`${what}: ${String(e)}`);
-      expect(e, what).toBeInstanceOf(BindingsError);
-      expect(e, what).toMatchObject({ detail: { kind: "RpcTransportError", what: expect.stringMatching(new RegExp(`^${what}`)) } });
+      expect(e, what).toBeInstanceOf(ContractError);
+      expect(e, what).toMatchObject({ detail: { kind: "TransportError", what: expect.stringMatching(new RegExp(`^${what}`)) } });
     }
   });
 });

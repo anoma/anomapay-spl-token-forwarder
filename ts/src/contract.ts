@@ -33,7 +33,7 @@ import { decodeVulnerableLogicRefs } from "./accounts.js";
 import { clusterOfGenesisHash, splTokenForwarderAddress, type Environment } from "./addresses.js";
 import { coder, emergencyMigratingCoder } from "./coder.js";
 import { UPGRADE_COMPUTE_UNIT_LIMIT } from "./constants.js";
-import { BindingsError } from "./error.js";
+import { BindingsError, ContractError } from "./error.js";
 import { emergencyMigratingIdl, idl, idlAccountMetas, idlConstant } from "./idl.js";
 import {
   BPF_LOADER_UPGRADEABLE,
@@ -54,12 +54,12 @@ import {
 /** The system program, which creates the accounts the forwarder's instructions initialize. */
 const SYSTEM_PROGRAM = address("11111111111111111111111111111111");
 
-/** The RPC's answer `response`, a failed request thrown as `RpcTransportError`. */
+/** The RPC's answer `response` to a read, a failed request thrown as `TransportError`. */
 async function answered<T>(what: string, response: Promise<T>): Promise<T> {
   try {
     return await response;
   } catch (error) {
-    throw new BindingsError({ kind: "RpcTransportError", what, error: String(error) }, { cause: error });
+    throw new ContractError({ kind: "TransportError", what, error: String(error) }, { cause: error });
   }
 }
 
@@ -81,7 +81,12 @@ export async function splTokenForwarder(
   rpc: Rpc<SolanaRpcApiMainnet>,
   environment: Environment,
 ): Promise<SplTokenForwarderInstance> {
-  const genesisHash = await answered("the genesis hash", rpc.getGenesisHash().send());
+  let genesisHash: string;
+  try {
+    genesisHash = await rpc.getGenesisHash().send();
+  } catch (error) {
+    throw new BindingsError({ kind: "RpcTransportError", error: String(error) }, { cause: error });
+  }
   return new SplTokenForwarderInstance(recordedAddress(environment, genesisHash), rpc);
 }
 
@@ -118,11 +123,11 @@ abstract class ForwarderInstance {
     const { config: address } = await this.pdas();
     const what = `the forwarder's config ${address}`;
     const account = await answered(what, fetchEncodedAccount(this.rpc, address));
-    if (!account.exists) throw new BindingsError({ kind: "AccountMissing", address });
+    if (!account.exists) throw new ContractError({ kind: "AccountMissing", address });
     try {
       return this.coder.accounts.decode("Config", account.data);
     } catch (error) {
-      throw new BindingsError({ kind: "Decode", what, error: String(error) }, { cause: error });
+      throw new ContractError({ kind: "Decode", what, error: String(error) }, { cause: error });
     }
   }
 
@@ -177,7 +182,7 @@ abstract class ForwarderInstance {
         .send(),
     );
     if (value.err !== null) {
-      throw new BindingsError({ kind: "Simulation", error: value.err, logs: value.logs ?? [] });
+      throw new ContractError({ kind: "Simulation", error: value.err, logs: value.logs ?? [] });
     }
     return returnedString(this.address, value.returnData);
   }
@@ -365,7 +370,7 @@ export class EmergencyMigratingSplTokenForwarderInstance extends ForwarderInstan
     try {
       listed = decodeVulnerableLogicRefs(data);
     } catch (error) {
-      throw new BindingsError({ kind: "Decode", what: `${what} ${address}`, error: String(error) }, { cause: error });
+      throw new ContractError({ kind: "Decode", what: `${what} ${address}`, error: String(error) }, { cause: error });
     }
     return listed.some((r) => r.length === logicRef.length && r.every((b, i) => b === logicRef[i]));
   }
@@ -383,7 +388,7 @@ export class EmergencyMigratingSplTokenForwarderInstance extends ForwarderInstan
     try {
       return emergencyMigratingCoder.accounts.decode("MigrationRecord", data).migrated;
     } catch (error) {
-      throw new BindingsError({ kind: "Decode", what: `${what} ${address}`, error: String(error) }, { cause: error });
+      throw new ContractError({ kind: "Decode", what: `${what} ${address}`, error: String(error) }, { cause: error });
     }
   }
 
@@ -435,7 +440,7 @@ export function returnedString(
   returnData: Readonly<{ data: readonly [string, "base64"]; programId: Address }> | null,
 ): string {
   const what = `the return data of ${program}`;
-  const fail = (error: string) => new BindingsError({ kind: "Decode", what, error });
+  const fail = (error: string) => new ContractError({ kind: "Decode", what, error });
   if (returnData === null) throw fail("the simulation returned nothing");
   if (returnData.programId !== program) throw fail(`${returnData.programId} returned it`);
   const bytes = Uint8Array.from(getBase64Encoder().encode(returnData.data[0]));

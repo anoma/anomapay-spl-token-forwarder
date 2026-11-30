@@ -3,7 +3,7 @@
 //! the forwarder refuses, with no tokens moved.
 
 use anchor_lang::Discriminator;
-use anoma_pa_solana_client::generated::protocol_adapter::client::args::Settle;
+use anoma_pa_solana_client::generated::protocol_adapter::client::args::Execute;
 use anoma_pa_solana_client::generated::protocol_adapter::events::ActionExecuted;
 use anoma_pa_solana_client::settlement::CallAccounts;
 use anoma_pa_solana_client::transaction_size;
@@ -187,7 +187,7 @@ async fn the_first_wrap_settles_in_one_v1_transaction() -> anyhow::Result<()> {
         .instruction_data(&env.protocol_adapter.program)
         .context("the settlement transaction has no adapter instruction")?;
     anyhow::ensure!(
-        settle[..8] == *Settle::DISCRIMINATOR,
+        settle[..8] == *Execute::DISCRIMINATOR,
         "the first wrap is not settled inline in one transaction"
     );
     anyhow::ensure!(
