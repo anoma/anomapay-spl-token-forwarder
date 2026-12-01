@@ -9,16 +9,11 @@
 
 use std::marker::PhantomData;
 
-use anchor_lang::{AccountDeserialize, AnchorDeserialize};
-use base64::Engine;
+use anchor_lang::AccountDeserialize;
 use solana_instruction::Instruction;
-use solana_message::{Hash, Message, VersionedMessage};
+use solana_message::Hash;
 use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
-use solana_rpc_client_api::config::RpcSimulateTransactionConfig;
-use solana_rpc_client_api::response::{UiReturnDataEncoding, UiTransactionReturnData};
-use solana_signature::Signature;
-use solana_transaction::versioned::VersionedTransaction;
 
 use crate::accounts::decode_vulnerable_logic_refs;
 use crate::addresses::{spl_token_forwarder_address, Environment};
@@ -32,7 +27,8 @@ use crate::generated::emergency_migrating_spl_token_forwarder::constants::LEGACY
 use crate::generated::spl_token_forwarder::accounts::Config;
 use crate::pda::derive_forwarder_config_pda;
 use anoma_pa_solana_client::addresses::clusters;
-use anoma_pa_solana_client::contract::{transport_error, Error, Result};
+use anoma_pa_solana_client::contract::{transport_error, view};
+pub use anoma_pa_solana_client::contract::{Error, Result};
 
 /// Returns an SPL token forwarder instance of the environment for the given
 /// RPC client. An emergency-migrating build at the recorded address is
@@ -152,35 +148,14 @@ impl<'a, B> Instance<'a, B> {
     /// any funded system account, paying the simulation's fee (nothing is
     /// signed or sent).
     pub async fn version(&self, fee_payer: &Pubkey) -> Result<String> {
-        let message = Message::new(&[self.version_ix()], Some(fee_payer));
-        let unsigned = VersionedTransaction {
-            signatures: vec![
-                Signature::default();
-                usize::from(message.header.num_required_signatures)
-            ],
-            message: VersionedMessage::Legacy(message),
-        };
-        let simulated = self
-            .rpc
-            .simulate_transaction_with_config(
-                &unsigned,
-                RpcSimulateTransactionConfig {
-                    sig_verify: false,
-                    replace_recent_blockhash: true,
-                    commitment: Some(self.rpc.commitment()),
-                    ..RpcSimulateTransactionConfig::default()
-                },
-            )
-            .await
-            .map_err(transport_error("the simulation of version"))?
-            .value;
-        if let Some(error) = simulated.err {
-            return Err(Error::Simulation {
-                error: error.into(),
-                logs: simulated.logs.unwrap_or_default(),
-            });
-        }
-        returned::<String>(&self.address, simulated.return_data)
+        view(
+            self.rpc,
+            &self.address,
+            self.version_ix(),
+            fee_payer,
+            "version",
+        )
+        .await
     }
 
     /// `initialize`, by `authority`, the program's upgrade authority.
@@ -335,28 +310,6 @@ impl EmergencyMigratingSplTokenForwarderInstance<'_> {
     }
 }
 
-/// The value of type `T` that `program` returned, as a simulation reports
-/// it: all of the return data, nothing after it.
-fn returned<T: AnchorDeserialize>(
-    program: &Pubkey,
-    return_data: Option<UiTransactionReturnData>,
-) -> Result<T> {
-    let what = format!("the return data of {program}");
-    let decode = |error: String| Error::Decode {
-        what: what.clone(),
-        error,
-    };
-    let data = return_data.ok_or_else(|| decode("the simulation returned nothing".to_owned()))?;
-    if data.program_id != program.to_string() {
-        return Err(decode(format!("{} returned it", data.program_id)));
-    }
-    let (encoded, UiReturnDataEncoding::Base64) = &data.data;
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(encoded)
-        .map_err(|e| decode(e.to_string()))?;
-    T::try_from_slice(&bytes).map_err(|e| decode(e.to_string()))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -409,49 +362,18 @@ mod tests {
         }
     }
 
-    fn return_data(program: &Pubkey, bytes: &[u8]) -> Option<UiTransactionReturnData> {
-        Some(UiTransactionReturnData {
-            program_id: program.to_string(),
-            data: (
-                base64::engine::general_purpose::STANDARD.encode(bytes),
-                UiReturnDataEncoding::Base64,
-            ),
-        })
-    }
-
-    #[test]
-    fn the_returned_string_is_the_programs() {
-        let program = key(9);
-        // A Borsh String: its length as a little-endian u32, then the UTF-8.
-        let encoded = [&5u32.to_le_bytes()[..], b"0.4.0"].concat();
-        assert_eq!(
-            returned::<String>(&program, return_data(&program, &encoded)).unwrap(),
-            "0.4.0"
+    /// Making an instance fails as the EVM bindings do when the RPC does not
+    /// answer: `BindingsError::RpcTransportError`, not a read's error.
+    #[tokio::test]
+    async fn making_an_instance_over_an_unanswering_rpc_is_an_rpc_transport_error() {
+        let rpc = RpcClient::new("http://127.0.0.1:1".to_string());
+        let made = spl_token_forwarder(&rpc, Environment::Staging).await;
+        let address = made.as_ref().map(|instance| instance.address());
+        println!("{address:?}");
+        assert!(
+            matches!(made, Err(BindingsError::RpcTransportError(_))),
+            "{address:?}"
         );
-        for (what, data) in [
-            ("nothing", None),
-            ("another program's", return_data(&key(8), &encoded)),
-            (
-                "a byte short",
-                return_data(&program, &encoded[..encoded.len() - 1]),
-            ),
-            (
-                "a trailing byte",
-                return_data(&program, &[&encoded[..], &[0]].concat()),
-            ),
-            ("no bytes", return_data(&program, &[])),
-            (
-                "not UTF-8",
-                return_data(&program, &[&1u32.to_le_bytes()[..], &[0xff]].concat()),
-            ),
-        ] {
-            let result = returned::<String>(&program, data);
-            println!("{what}: {result:?}");
-            assert!(
-                matches!(result, Err(Error::Decode { .. })),
-                "{what}: {result:?}"
-            );
-        }
     }
 
     /// Requires `result`, a read over an RPC nothing answers, to fail with

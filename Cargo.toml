@@ -15,8 +15,8 @@ anchor-lang = "1.2.2"
 # adapter's PDAs, the forwarder registry the submitter plugs into, the
 # deployment record's environments and parser) at the release the integration
 # tests' harness pins, so this client and the harness share one copy of it.
-protocol-adapter = { git = "https://github.com/anoma/solana-protocol-adapter", rev = "2d29bf4cc4cd0b01a5e92cc2e6f295de8f213df0", default-features = false, features = ["no-entrypoint"] }
-anoma-pa-solana-client = { git = "https://github.com/anoma/anoma-pa-solana-client", rev = "6b2a2be738e2334b768e5686d2bfdadebc136028", default-features = false }
+protocol-adapter = { git = "https://github.com/anoma/solana-protocol-adapter", rev = "c0d2fc75a141c95f0d3ba2180d282ada51861470", default-features = false, features = ["no-entrypoint"] }
+anoma-pa-solana-client = { git = "https://github.com/anoma/anoma-pa-solana-client", rev = "5df2921c165f5aa9a01d9a3116cd925f97954095", default-features = false }
 
 [profile.release]
 overflow-checks = true

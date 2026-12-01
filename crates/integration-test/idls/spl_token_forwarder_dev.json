@@ -336,8 +336,10 @@
         {
           "name": "config",
           "docs": [
-            "OpenZeppelin's `initializer`: an existing config, whose version is",
-            "never zero, refuses a second initialize, whoever signs it."
+            "OpenZeppelin's `initializer` error for a second initialize, whoever",
+            "signs it: an initialized config's version is not zero. What refuses",
+            "the call is the upgrade authority `initialize` handed to the program;",
+            "this constraint, which Anchor checks first, names the refusal."
           ],
           "writable": true,
           "pda": {

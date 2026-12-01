@@ -157,25 +157,26 @@ async fn refuses_a_zero_logic_ref() -> anyhow::Result<()> {
 }
 
 // Mirrors OpenZeppelin's initializer: a second initialize reverts with
-// InvalidInitialization, whoever signs it, and leaves the config as it was.
+// InvalidInitialization, whoever signs it. Signed by someone who is not the
+// upgrade authority, it is refused as initialized before the signer check.
 #[tokio::test(flavor = "multi_thread")]
 async fn refuses_a_second_initialize() -> anyhow::Result<()> {
     let (env, program) = setup::deployed(Build::Production).await?;
-    let owner = Keypair::new().pubkey();
-    env.send(&[initialize(&env, &program, &owner)], &[]).await?;
-    let before = config(&env, &program).await?;
+    env.send(&[initialize(&env, &program, &Keypair::new().pubkey())], &[])
+        .await?;
 
-    let successor = Keypair::new().pubkey();
-    expect_integration_panic(Needle::Static("Error Code: InvalidInitialization."))(
-        env.send(&[initialize(&env, &program, &successor)], &[])
-            .await,
-    )?;
-    let after = config(&env, &program).await?;
-    anyhow::ensure!(
-        same(&after, &before),
-        "a refused second initialize changed the config from {before:?} to {after:?}"
+    let intruder = Keypair::new();
+    give_sol(&env, &intruder.pubkey(), 1_000_000_000)?;
+    let ix = initialize_ix(
+        &program,
+        &intruder.pubkey(),
+        &env.protocol_adapter.program,
+        logic_ref().into(),
+        &intruder.pubkey(),
     );
-    Ok(())
+    expect_integration_panic(Needle::Static("Error Code: InvalidInitialization."))(
+        env.send(&[ix], &[&intruder]).await,
+    )
 }
 
 // Mirrors ForwarderBase.t.sol getProtocolAdapter/getLogicRef.

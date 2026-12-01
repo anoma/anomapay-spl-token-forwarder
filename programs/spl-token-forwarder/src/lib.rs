@@ -618,10 +618,7 @@ fn execute_wrap<'info>(ctx: &Context<'info, ForwardCall<'info>>, input: &[u8]) -
 
 fn execute_unwrap(ctx: &Context<ForwardCall>, input: &[u8]) -> Result<()> {
     let unwrap = UnwrapInput::try_from_bytes(input)?;
-    // The EVM forwarder's balance check: an unwrap to itself leaves its
-    // balance where it was, not lower by the amount. Released to the escrow
-    // authority, the tokens would never leave custody while the resource is
-    // spent.
+    // The EVM forwarder's balance check (`BalanceMismatch`).
     require!(
         unwrap.recipient != ESCROW_AUTHORITY,
         ErrorCode::BalanceMismatch
@@ -666,8 +663,10 @@ pub struct Initialize<'info> {
     #[account(mut)]
     pub authority: Signer<'info>,
 
-    /// OpenZeppelin's `initializer`: an existing config, whose version is
-    /// never zero, refuses a second initialize, whoever signs it.
+    /// OpenZeppelin's `initializer` error for a second initialize, whoever
+    /// signs it: an initialized config's version is not zero. What refuses
+    /// the call is the upgrade authority `initialize` handed to the program;
+    /// this constraint, which Anchor checks first, names the refusal.
     #[account(
         init_if_needed,
         payer = authority,
