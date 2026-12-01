@@ -1595,9 +1595,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-pa-solana-client"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fadcc102ce8dd0363ca47a072987685d08a89f3e3188086842932d074bd75cc7"
+checksum = "2dbc71dd23d75953d8ff4802d254260abeac7fa152a5315fa43093fd94e98ad1"
 dependencies = [
  "agave-feature-set",
  "anchor-lang 1.2.2",
@@ -1632,11 +1632,11 @@ dependencies = [
 
 [[package]]
 name = "anoma-pa-solana-integration-test"
-version = "0.12.0"
-source = "git+https://github.com/anoma/solana-protocol-adapter?tag=bindings%2Fv0.12.0#0e4a199cccbf16fcf7b7665e02494b7e4431a3a9"
+version = "0.13.0"
+source = "git+https://github.com/anoma/solana-protocol-adapter?rev=9cdb65733f77f863eaf6dc4d7954d1c7b49ecb12#9cdb65733f77f863eaf6dc4d7954d1c7b49ecb12"
 dependencies = [
  "anchor-lang 1.2.2",
- "anoma-pa-solana-client 0.14.0",
+ "anoma-pa-solana-client 0.15.0",
  "anoma-pa-testkit",
  "anoma-risc0-kind-trees",
  "anoma-rm-risc0",
@@ -1691,28 +1691,28 @@ dependencies = [
 
 [[package]]
 name = "anoma-risc0-kind-trees"
-version = "1.0.0-rc.10"
-source = "git+https://github.com/anoma/risc0-kind-trees?rev=b4370675d669875bb577725f08d220e94d92fec0#b4370675d669875bb577725f08d220e94d92fec0"
+version = "1.0.0"
+source = "git+https://github.com/anoma/risc0-kind-trees?rev=319da3df169252c164ff50a37592a36124b3b765#319da3df169252c164ff50a37592a36124b3b765"
 dependencies = [
  "alloy",
  "alloy-chains",
  "anoma-rm-risc0",
  "bs58",
- "hex",
  "k256",
  "risc0-zkvm",
  "semver 1.0.28",
  "serde",
  "serde_json",
+ "serde_with",
  "solana-cluster-type",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "anoma-rm-core"
-version = "2.0.0-rc.9"
+version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0da4afe7a08b0a2da67ec448bd914f92af84120569e9059e25997be727dc5bc"
+checksum = "ac55c1b20e55b1163c29f21594f480942762150642db5108d2f0b7537683cbf5"
 dependencies = [
  "bincode",
  "bytemuck",
@@ -1724,9 +1724,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-rm-risc0"
-version = "2.0.0-rc.9"
+version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab34289567b788cb6dc29fab329e46deb0f7291a543cb316df3539ee03620706"
+checksum = "2d2b30ad12c15dcb29ad1b74d0f7944e59b3a5e856cb4711f78f3ef0accd9f29"
 dependencies = [
  "alloy-primitives",
  "alloy-sol-types",
@@ -1747,9 +1747,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-rm-risc0-gadgets"
-version = "2.0.0-rc.9"
+version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f8b4c422b8fbf99721b6aa4b95217803c263749fd3aa26bdcd4761a8abd1c0d"
+checksum = "3886bcc597fc7ab457f9adb824577c89a41170821071781208bc525141440f1e"
 dependencies = [
  "aes-gcm",
  "alloy-primitives",
@@ -1777,10 +1777,10 @@ dependencies = [
 
 [[package]]
 name = "anomapay-spl-token-forwarder-client"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anchor-lang 1.2.2",
- "anoma-pa-solana-client 0.14.0",
+ "anoma-pa-solana-client 0.15.0",
  "base64 0.22.1",
  "serde_json",
  "sha2 0.10.9",
@@ -1806,12 +1806,12 @@ name = "anomapay-spl-token-forwarder-integration-test"
 version = "0.1.0"
 dependencies = [
  "anchor-lang 1.2.2",
- "anoma-pa-solana-client 0.14.0",
+ "anoma-pa-solana-client 0.15.0",
  "anoma-pa-solana-integration-test",
  "anoma-pa-testkit",
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
- "anomapay-spl-token-forwarder-client 0.13.0",
+ "anomapay-spl-token-forwarder-client 0.14.0",
  "anyhow",
  "base64 0.22.1",
  "bincode",
@@ -4442,8 +4442,8 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "emergency_migrating_transfer_library"
-version = "2.0.0-rc.14"
-source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.14#928e072c8d6d61730645f9628786230814495f1f"
+version = "2.0.0-rc.15"
+source = "git+https://github.com/anoma/anomapay-solana-resource?rev=235527f5fb9a06853655a1df413c0bd440f2a75d#235527f5fb9a06853655a1df413c0bd440f2a75d"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
@@ -4458,7 +4458,7 @@ dependencies = [
 [[package]]
 name = "emergency_migrating_transfer_witness"
 version = "2.0.0-rc.12"
-source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.14#928e072c8d6d61730645f9628786230814495f1f"
+source = "git+https://github.com/anoma/anomapay-solana-resource?rev=235527f5fb9a06853655a1df413c0bd440f2a75d#235527f5fb9a06853655a1df413c0bd440f2a75d"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
@@ -14812,8 +14812,8 @@ dependencies = [
 
 [[package]]
 name = "transfer_library"
-version = "2.0.0-rc.14"
-source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.14#928e072c8d6d61730645f9628786230814495f1f"
+version = "2.0.0-rc.15"
+source = "git+https://github.com/anoma/anomapay-solana-resource?rev=235527f5fb9a06853655a1df413c0bd440f2a75d#235527f5fb9a06853655a1df413c0bd440f2a75d"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
@@ -14827,7 +14827,7 @@ dependencies = [
 [[package]]
 name = "transfer_witness"
 version = "2.0.0-rc.12"
-source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.14#928e072c8d6d61730645f9628786230814495f1f"
+source = "git+https://github.com/anoma/anomapay-solana-resource?rev=235527f5fb9a06853655a1df413c0bd440f2a75d#235527f5fb9a06853655a1df413c0bd440f2a75d"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
