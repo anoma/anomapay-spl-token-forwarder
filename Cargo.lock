@@ -404,8 +404,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-pa-solana-client"
-version = "0.13.0"
-source = "git+https://github.com/anoma/anoma-pa-solana-client?rev=5df2921c165f5aa9a01d9a3116cd925f97954095#5df2921c165f5aa9a01d9a3116cd925f97954095"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fadcc102ce8dd0363ca47a072987685d08a89f3e3188086842932d074bd75cc7"
 dependencies = [
  "anchor-lang",
  "anoma-rm-risc0",
@@ -486,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "anomapay-spl-token-forwarder-client"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "anchor-lang",
  "anoma-pa-solana-client",
@@ -2929,8 +2930,8 @@ dependencies = [
 
 [[package]]
 name = "protocol-adapter"
-version = "2.0.0-rc.14"
-source = "git+https://github.com/anoma/solana-protocol-adapter?rev=c0d2fc75a141c95f0d3ba2180d282ada51861470#c0d2fc75a141c95f0d3ba2180d282ada51861470"
+version = "2.0.0-rc.15"
+source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.15#e7ef395732f17c250cacf66e85a1bded8f034122"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
@@ -5437,7 +5438,7 @@ dependencies = [
 
 [[package]]
 name = "spl-token-forwarder"
-version = "2.0.0-rc.13"
+version = "2.0.0-rc.14"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
