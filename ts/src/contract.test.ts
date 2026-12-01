@@ -21,9 +21,10 @@ import {
   EmergencyMigratingSplTokenForwarderInstance,
   recordedAddress,
   returnedString,
+  splTokenForwarder,
   SplTokenForwarderInstance,
 } from "./contract.js";
-import { BindingsError } from "./error.js";
+import { BindingsError, ContractError } from "./error.js";
 import {
   deriveForwarderConfigPda,
   deriveForwarderEscrowAuthority,
@@ -34,16 +35,27 @@ import {
 const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 
-/** The error `f` throws, which must be a `BindingsError`. */
-function bindingsError(f: () => unknown): BindingsError {
+/** The error `f` throws, which must be an `expected`. */
+function thrown<E extends Error>(expected: new (...args: never[]) => E, f: () => unknown): E {
   try {
     f();
   } catch (error) {
-    expect(error).toBeInstanceOf(BindingsError);
-    return error as BindingsError;
+    expect(error).toBeInstanceOf(expected);
+    return error as E;
   }
   throw new Error("no error was thrown");
 }
+
+describe("splTokenForwarder", () => {
+  // Making an instance fails as the EVM bindings do when the RPC does not
+  // answer: a BindingsError, not a read's ContractError.
+  it("fails with RpcTransportError when the RPC cannot answer", async () => {
+    const e = await splTokenForwarder(createSolanaRpc("http://127.0.0.1:1"), "staging").catch((error: unknown) => error);
+    console.log(String(e));
+    expect(e).toBeInstanceOf(BindingsError);
+    expect(e).toMatchObject({ detail: { kind: "RpcTransportError" } });
+  });
+});
 
 describe("recordedAddress", () => {
   it("finds the recorded staging devnet forwarder at the IDL's address", () => {
@@ -53,7 +65,7 @@ describe("recordedAddress", () => {
   });
 
   it("finds production recording nothing on mainnet-beta", () => {
-    const e = bindingsError(() => recordedAddress("production", MAINNET_GENESIS));
+    const e = thrown(BindingsError, () => recordedAddress("production", MAINNET_GENESIS));
     console.log(e.message);
     expect(e.detail).toEqual({ kind: "UnsupportedChain", cluster: "mainnet-beta" });
   });
@@ -62,7 +74,7 @@ describe("recordedAddress", () => {
   // ChainIdUnknown in every environment.
   it("finds a genesis hash of no known cluster ChainIdUnknown", () => {
     for (const environment of ["staging", "production"] as const) {
-      const e = bindingsError(() => recordedAddress(environment, "11111111111111111111111111111111"));
+      const e = thrown(BindingsError, () => recordedAddress(environment, "11111111111111111111111111111111"));
       console.log(`${environment}: ${e.message}`);
       expect(e.detail).toEqual({ kind: "ChainIdUnknown" });
     }
@@ -232,7 +244,7 @@ describe("the instances' builders", () => {
 describe("the instances' reads", () => {
   // Nothing listens on port 1, so every request fails: each read names what
   // it fetched, so every read is the one the read fetches its answer from.
-  it("fail with RpcTransportError when the RPC cannot answer, naming what they read", async () => {
+  it("fail with TransportError when the RPC cannot answer, naming what they read", async () => {
     const production = new SplTokenForwarderInstance(key(9), rpc);
     const emergency = new EmergencyMigratingSplTokenForwarderInstance(key(9), rpc);
     for (const [what, read] of [
@@ -249,8 +261,8 @@ describe("the instances' reads", () => {
     ] as const) {
       const e = await read().catch((error: unknown) => error);
       console.log(`${what}: ${String(e)}`);
-      expect(e, what).toBeInstanceOf(BindingsError);
-      expect(e, what).toMatchObject({ detail: { kind: "RpcTransportError", what: expect.stringMatching(new RegExp(`^${what}`)) } });
+      expect(e, what).toBeInstanceOf(ContractError);
+      expect(e, what).toMatchObject({ detail: { kind: "TransportError", what: expect.stringMatching(new RegExp(`^${what}`)) } });
     }
   });
 });
@@ -285,7 +297,7 @@ describe("returnedString", () => {
       ["no bytes", returnData(program, new Uint8Array())],
       ["not UTF-8", returnData(program, Uint8Array.of(1, 0, 0, 0, 0xff))],
     ] as const) {
-      const error = bindingsError(() => returnedString(program, data));
+      const error = thrown(ContractError, () => returnedString(program, data));
       console.log(`${what}: ${error.message}`);
       expect(error.detail.kind, what).toBe("Decode");
     }

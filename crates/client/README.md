@@ -11,7 +11,7 @@ This crate provides [Rust](https://www.rust-lang.org/) bindings to the AnomaPay 
 - encoders and decoders for the data that the program receives: the message that authorizes a wrap, and the inputs of a wrap, an unwrap and a migration;
 - the decoder of the emergency-migrating build's `VulnerableLogicRefs` account, which the IDL does not declare;
 - the deployment record, `deployments.json` (module `addresses`, as anomapay-erc20-forwarder's bindings name it): per environment (staging on devnet, production on mainnet-beta), the program on each cluster under the cluster's CAIP-2 chain id, with the slot of its first deployment, `null` until it is deployed, read with the adapter client's `DeploymentRecord`. `spl_token_forwarder_address(environment, cluster)` is the program an environment records on a `solana-cluster-type` `ClusterType`, and `spl_token_forwarder_deployments_map(environment)` every recorded program by cluster. `Environment` is the adapter client's, so one value names an environment to both clients;
-- the program at an address (module `contract`), as the EVM bindings return the ERC20 forwarder: `spl_token_forwarder(rpc, environment)` is the `SplTokenForwarderInstance` the environment records on the cluster behind `rpc`, found by its genesis hash, and `SplTokenForwarderInstance::new(address, rpc)` and `EmergencyMigratingSplTokenForwarderInstance::new(address, rpc)` take any address, `address()` returning it. Each answers the EVM forwarder's reads in snake case (`get_logic_ref`, `get_protocol_adapter`, `owner`, and `version` by simulating the `version` instruction; the emergency-migrating build adds `is_logic_ref_vulnerable`, `is_nullifier_migrated` and `legacy_forwarder`) and builds its build's instructions at its address. They fail with the module `error`'s `BindingsError` (with `BindingsResult<T>`): the EVM bindings' `ChainIdUnknown`, `RpcTransportError` and `UnsupportedChain`, and the reads' own `AccountMissing`, `Decode` and `Simulation`, the adapter client's variants.
+- the program at an address (module `contract`), as the EVM bindings return the ERC20 forwarder: `spl_token_forwarder(rpc, environment)` is the `SplTokenForwarderInstance` the environment records on the cluster behind `rpc`, found by its genesis hash, and `SplTokenForwarderInstance::new(address, rpc)` and `EmergencyMigratingSplTokenForwarderInstance::new(address, rpc)` take any address, `address()` returning it. Each answers the EVM forwarder's reads in snake case (`get_logic_ref`, `get_protocol_adapter`, `owner`, and `version` by simulating the `version` instruction; the emergency-migrating build adds `is_logic_ref_vulnerable`, `is_nullifier_migrated` and `legacy_forwarder`) and builds its build's instructions at its address. Making one fails with the module `error`'s `BindingsError` (with `BindingsResult<T>`), the EVM bindings': `ChainIdUnknown`, `RpcTransportError` and `UnsupportedChain`. Their reads fail as alloy's instance calls do, with the adapter client's `contract::Error` (`TransportError`, `AccountMissing`, `Decode`, `Simulation`).
 
 The program's events decode with the adapter client's `decode_cpi_event` as the generated event types.
 
@@ -34,7 +34,7 @@ On macOS, leave out `-s -- --daemon`. From a checkout of this repository, the co
 The crate is published to crates.io at each `bindings/v*` tag's version:
 
 ```toml
-anomapay-spl-token-forwarder-client = "0.12.1"
+anomapay-spl-token-forwarder-client = "0.13.0"
 ```
 
 ### Build

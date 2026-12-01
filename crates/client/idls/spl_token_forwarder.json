@@ -2,7 +2,7 @@
   "address": "34kd782wMwzkdwGFS5jfGGdTAz8zbaxVczQHs3E8oKF4",
   "metadata": {
     "name": "spl_token_forwarder",
-    "version": "2.0.0-rc.13",
+    "version": "2.0.0-rc.14",
     "spec": "0.1.0",
     "description": "SPL Token forwarder for wrap/unwrap operations with Ed25519 signature verification"
   },
@@ -299,6 +299,12 @@
         },
         {
           "name": "config",
+          "docs": [
+            "OpenZeppelin's `initializer` error for a second initialize, whoever",
+            "signs it: an initialized config's version is not zero. What refuses",
+            "the call is the upgrade authority `initialize` handed to the program;",
+            "this constraint, which Anchor checks first, names the refusal."
+          ],
           "writable": true,
           "pda": {
             "seeds": [
@@ -744,14 +750,14 @@
     {
       "name": "Unwrapped",
       "discriminator": [
-        154,
-        254,
-        126,
-        18,
-        244,
-        97,
-        129,
-        147
+        226,
+        203,
+        237,
+        170,
+        26,
+        82,
+        25,
+        100
       ]
     },
     {
@@ -770,14 +776,14 @@
     {
       "name": "Wrapped",
       "discriminator": [
-        255,
-        133,
-        209,
-        238,
-        236,
-        4,
-        112,
-        232
+        189,
+        30,
+        194,
+        1,
+        85,
+        27,
+        65,
+        63
       ]
     }
   ],
@@ -899,13 +905,13 @@
     },
     {
       "code": 6023,
-      "name": "UnwrapToEscrow",
-      "msg": "Unwrap recipient is the escrow authority - the tokens would never leave escrow"
+      "name": "BalanceMismatch",
+      "msg": "The transfer would not move the escrow's balance by the amount"
     },
     {
       "code": 6024,
       "name": "InvalidInitialization",
-      "msg": "The config is already at this build's CONFIG_VERSION - rotating the logic ref takes a build that raises it"
+      "msg": "The config is already initialized at this build's CONFIG_VERSION"
     },
     {
       "code": 6025,
@@ -1068,7 +1074,7 @@
           },
           {
             "name": "amount",
-            "type": "u64"
+            "type": "u128"
           }
         ]
       }
@@ -1112,7 +1118,7 @@
           },
           {
             "name": "amount",
-            "type": "u64"
+            "type": "u128"
           }
         ]
       }
@@ -1132,7 +1138,7 @@
         "logic ref raises it by one, so its `reinitialize` runs once."
       ],
       "type": "u64",
-      "value": "8"
+      "value": "9"
     },
     {
       "name": "ESCROW_SEED",

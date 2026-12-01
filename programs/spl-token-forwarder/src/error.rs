@@ -90,10 +90,16 @@ pub enum ErrorCode {
     )]
     NonceBitmapMissing,
 
-    #[msg("Unwrap recipient is the escrow authority - the tokens would never leave escrow")]
-    UnwrapToEscrow,
+    /// The EVM forwarder's `BalanceMismatch`: the transfer would not move its
+    /// balance by the amount. An unwrap to the escrow authority leaves the
+    /// escrow's balance where it was.
+    #[msg("The transfer would not move the escrow's balance by the amount")]
+    BalanceMismatch,
 
-    #[msg("The config is already at this build's CONFIG_VERSION - rotating the logic ref takes a build that raises it")]
+    /// OpenZeppelin Initializable's `InvalidInitialization`: the config is
+    /// already initialized, or already at this build's CONFIG_VERSION, which a
+    /// logic-ref rotation must raise.
+    #[msg("The config is already initialized at this build's CONFIG_VERSION")]
     InvalidInitialization,
 
     /// OpenZeppelin Ownable's `OwnableUnauthorizedAccount`: the signer is not the owner.

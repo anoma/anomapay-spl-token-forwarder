@@ -9,29 +9,26 @@
 
 use std::marker::PhantomData;
 
-use anchor_lang::{AccountDeserialize, AnchorDeserialize};
-use base64::Engine;
+use anchor_lang::AccountDeserialize;
 use solana_instruction::Instruction;
-use solana_message::{Hash, Message, VersionedMessage};
+use solana_message::Hash;
 use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
-use solana_rpc_client_api::config::RpcSimulateTransactionConfig;
-use solana_rpc_client_api::response::{UiReturnDataEncoding, UiTransactionReturnData};
-use solana_signature::Signature;
-use solana_transaction::versioned::VersionedTransaction;
 
 use crate::accounts::decode_vulnerable_logic_refs;
 use crate::addresses::{spl_token_forwarder_address, Environment};
 use crate::emergency_migrating::{
     self, derive_migration_record_pda, derive_vulnerable_logic_refs_pda,
 };
-use crate::error::{rpc_transport_error, BindingsError, BindingsResult};
+use crate::error::{BindingsError, BindingsResult};
 use crate::forwarder;
 use crate::generated::emergency_migrating_spl_token_forwarder::accounts::MigrationRecord;
 use crate::generated::emergency_migrating_spl_token_forwarder::constants::LEGACY_FORWARDER;
 use crate::generated::spl_token_forwarder::accounts::Config;
 use crate::pda::derive_forwarder_config_pda;
 use anoma_pa_solana_client::addresses::clusters;
+use anoma_pa_solana_client::contract::{transport_error, view};
+pub use anoma_pa_solana_client::contract::{Error, Result};
 
 /// Returns an SPL token forwarder instance of the environment for the given
 /// RPC client. An emergency-migrating build at the recorded address is
@@ -44,7 +41,7 @@ pub async fn spl_token_forwarder(
     let genesis_hash = rpc
         .get_genesis_hash()
         .await
-        .map_err(rpc_transport_error("the genesis hash"))?;
+        .map_err(BindingsError::RpcTransportError)?;
     let address = recorded_address(environment, &genesis_hash)?;
     Ok(SplTokenForwarderInstance::new(address, rpc))
 }
@@ -102,17 +99,17 @@ impl<'a, B> Instance<'a, B> {
     }
 
     /// The forwarder's config, which both builds lay out alike.
-    async fn config(&self) -> BindingsResult<Config> {
+    async fn config(&self) -> Result<Config> {
         let address = derive_forwarder_config_pda(&self.address).0;
         let what = format!("the forwarder's config {address}");
         let account = self
             .rpc
             .get_account_with_commitment(&address, self.rpc.commitment())
             .await
-            .map_err(rpc_transport_error(&what))?
+            .map_err(transport_error(&what))?
             .value
-            .ok_or(BindingsError::AccountMissing { address })?;
-        Config::try_deserialize(&mut account.data.as_slice()).map_err(|e| BindingsError::Decode {
+            .ok_or(Error::AccountMissing { address })?;
+        Config::try_deserialize(&mut account.data.as_slice()).map_err(|e| Error::Decode {
             what,
             error: e.to_string(),
         })
@@ -120,12 +117,12 @@ impl<'a, B> Instance<'a, B> {
 
     /// The data of the account at `address` when it exists and the forwarder
     /// owns it: an account the forwarder created.
-    async fn owned_data(&self, address: Pubkey, what: &str) -> BindingsResult<Option<Vec<u8>>> {
+    async fn owned_data(&self, address: Pubkey, what: &str) -> Result<Option<Vec<u8>>> {
         let account = self
             .rpc
             .get_account_with_commitment(&address, self.rpc.commitment())
             .await
-            .map_err(rpc_transport_error(&format!("{what} {address}")))?
+            .map_err(transport_error(&format!("{what} {address}")))?
             .value;
         Ok(account
             .filter(|account| account.owner == self.address)
@@ -133,53 +130,32 @@ impl<'a, B> Instance<'a, B> {
     }
 
     /// `getLogicRef()`.
-    pub async fn get_logic_ref(&self) -> BindingsResult<[u8; 32]> {
+    pub async fn get_logic_ref(&self) -> Result<[u8; 32]> {
         Ok(self.config().await?.logic_ref)
     }
 
     /// `getProtocolAdapter()`.
-    pub async fn get_protocol_adapter(&self) -> BindingsResult<Pubkey> {
+    pub async fn get_protocol_adapter(&self) -> Result<Pubkey> {
         Ok(self.config().await?.protocol_adapter)
     }
 
     /// `owner()`: the zero key once the ownership is renounced.
-    pub async fn owner(&self) -> BindingsResult<Pubkey> {
+    pub async fn owner(&self) -> Result<Pubkey> {
         Ok(self.config().await?.owner)
     }
 
     /// `VERSION()`: the forwarder's `version` simulated, with `fee_payer`,
     /// any funded system account, paying the simulation's fee (nothing is
     /// signed or sent).
-    pub async fn version(&self, fee_payer: &Pubkey) -> BindingsResult<String> {
-        let message = Message::new(&[self.version_ix()], Some(fee_payer));
-        let unsigned = VersionedTransaction {
-            signatures: vec![
-                Signature::default();
-                usize::from(message.header.num_required_signatures)
-            ],
-            message: VersionedMessage::Legacy(message),
-        };
-        let simulated = self
-            .rpc
-            .simulate_transaction_with_config(
-                &unsigned,
-                RpcSimulateTransactionConfig {
-                    sig_verify: false,
-                    replace_recent_blockhash: true,
-                    commitment: Some(self.rpc.commitment()),
-                    ..RpcSimulateTransactionConfig::default()
-                },
-            )
-            .await
-            .map_err(rpc_transport_error("the simulation of version"))?
-            .value;
-        if let Some(error) = simulated.err {
-            return Err(BindingsError::Simulation {
-                error: error.into(),
-                logs: simulated.logs.unwrap_or_default(),
-            });
-        }
-        returned::<String>(&self.address, simulated.return_data)
+    pub async fn version(&self, fee_payer: &Pubkey) -> Result<String> {
+        view(
+            self.rpc,
+            &self.address,
+            self.version_ix(),
+            fee_payer,
+            "version",
+        )
+        .await
     }
 
     /// `initialize`, by `authority`, the program's upgrade authority.
@@ -272,13 +248,13 @@ impl EmergencyMigratingSplTokenForwarderInstance<'_> {
     /// `isLogicRefVulnerable(logicRef)`: the forwarder lists `logic_ref`.
     /// False before `reinitialize` has listed any, as the EVM draft's empty
     /// storage answers.
-    pub async fn is_logic_ref_vulnerable(&self, logic_ref: &[u8; 32]) -> BindingsResult<bool> {
+    pub async fn is_logic_ref_vulnerable(&self, logic_ref: &[u8; 32]) -> Result<bool> {
         let address = derive_vulnerable_logic_refs_pda(&self.address).0;
         let what = "the vulnerable logic refs";
         let Some(data) = self.owned_data(address, what).await? else {
             return Ok(false);
         };
-        let listed = decode_vulnerable_logic_refs(&data).map_err(|e| BindingsError::Decode {
+        let listed = decode_vulnerable_logic_refs(&data).map_err(|e| Error::Decode {
             what: format!("{what} {address}"),
             error: e.to_string(),
         })?;
@@ -288,18 +264,17 @@ impl EmergencyMigratingSplTokenForwarderInstance<'_> {
     /// `isNullifierMigrated(nullifier)`: the resource with `nullifier` has a
     /// migration record that says so. False without a record, as the EVM
     /// draft's empty storage answers.
-    pub async fn is_nullifier_migrated(&self, nullifier: &[u8; 32]) -> BindingsResult<bool> {
+    pub async fn is_nullifier_migrated(&self, nullifier: &[u8; 32]) -> Result<bool> {
         let address = derive_migration_record_pda(&self.address, nullifier).0;
         let what = "the migration record";
         let Some(data) = self.owned_data(address, what).await? else {
             return Ok(false);
         };
-        let record = MigrationRecord::try_deserialize(&mut data.as_slice()).map_err(|e| {
-            BindingsError::Decode {
+        let record =
+            MigrationRecord::try_deserialize(&mut data.as_slice()).map_err(|e| Error::Decode {
                 what: format!("{what} {address}"),
                 error: e.to_string(),
-            }
-        })?;
+            })?;
         Ok(record.migrated)
     }
 
@@ -333,28 +308,6 @@ impl EmergencyMigratingSplTokenForwarderInstance<'_> {
     pub fn init_migration_record_ix(&self, payer: &Pubkey, nullifier: &[u8; 32]) -> Instruction {
         emergency_migrating::init_migration_record_ix(&self.address, payer, nullifier)
     }
-}
-
-/// The value of type `T` that `program` returned, as a simulation reports
-/// it: all of the return data, nothing after it.
-fn returned<T: AnchorDeserialize>(
-    program: &Pubkey,
-    return_data: Option<UiTransactionReturnData>,
-) -> BindingsResult<T> {
-    let what = format!("the return data of {program}");
-    let decode = |error: String| BindingsError::Decode {
-        what: what.clone(),
-        error,
-    };
-    let data = return_data.ok_or_else(|| decode("the simulation returned nothing".to_owned()))?;
-    if data.program_id != program.to_string() {
-        return Err(decode(format!("{} returned it", data.program_id)));
-    }
-    let (encoded, UiReturnDataEncoding::Base64) = &data.data;
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(encoded)
-        .map_err(|e| decode(e.to_string()))?;
-    T::try_from_slice(&bytes).map_err(|e| decode(e.to_string()))
 }
 
 #[cfg(test)]
@@ -409,62 +362,27 @@ mod tests {
         }
     }
 
-    fn return_data(program: &Pubkey, bytes: &[u8]) -> Option<UiTransactionReturnData> {
-        Some(UiTransactionReturnData {
-            program_id: program.to_string(),
-            data: (
-                base64::engine::general_purpose::STANDARD.encode(bytes),
-                UiReturnDataEncoding::Base64,
-            ),
-        })
-    }
-
-    #[test]
-    fn the_returned_string_is_the_programs() {
-        let program = key(9);
-        // A Borsh String: its length as a little-endian u32, then the UTF-8.
-        let encoded = [&5u32.to_le_bytes()[..], b"0.4.0"].concat();
-        assert_eq!(
-            returned::<String>(&program, return_data(&program, &encoded)).unwrap(),
-            "0.4.0"
+    /// Making an instance fails as the EVM bindings do when the RPC does not
+    /// answer: `BindingsError::RpcTransportError`, not a read's error.
+    #[tokio::test]
+    async fn making_an_instance_over_an_unanswering_rpc_is_an_rpc_transport_error() {
+        let rpc = RpcClient::new("http://127.0.0.1:1".to_string());
+        let made = spl_token_forwarder(&rpc, Environment::Staging).await;
+        let address = made.as_ref().map(|instance| instance.address());
+        println!("{address:?}");
+        assert!(
+            matches!(made, Err(BindingsError::RpcTransportError(_))),
+            "{address:?}"
         );
-        for (what, data) in [
-            ("nothing", None),
-            ("another program's", return_data(&key(8), &encoded)),
-            (
-                "a byte short",
-                return_data(&program, &encoded[..encoded.len() - 1]),
-            ),
-            (
-                "a trailing byte",
-                return_data(&program, &[&encoded[..], &[0]].concat()),
-            ),
-            ("no bytes", return_data(&program, &[])),
-            (
-                "not UTF-8",
-                return_data(&program, &[&1u32.to_le_bytes()[..], &[0xff]].concat()),
-            ),
-        ] {
-            let result = returned::<String>(&program, data);
-            println!("{what}: {result:?}");
-            assert!(
-                matches!(result, Err(BindingsError::Decode { .. })),
-                "{what}: {result:?}"
-            );
-        }
     }
 
     /// Requires `result`, a read over an RPC nothing answers, to fail with
-    /// `RpcTransportError` naming what the read fetches its answer from.
-    fn assert_transport_error<T: std::fmt::Debug>(
-        read: &str,
-        what: &str,
-        result: BindingsResult<T>,
-    ) {
+    /// `TransportError` naming what the read fetches its answer from.
+    fn assert_transport_error<T: std::fmt::Debug>(read: &str, what: &str, result: Result<T>) {
         println!("{read}: {result:?}");
         assert!(
-            matches!(&result, Err(BindingsError::RpcTransportError { what: fetched, .. }) if fetched.starts_with(what)),
-            "{read} is {result:?}, not RpcTransportError fetching {what}"
+            matches!(&result, Err(Error::TransportError { what: fetched, .. }) if fetched.starts_with(what)),
+            "{read} is {result:?}, not TransportError fetching {what}"
         );
     }
 

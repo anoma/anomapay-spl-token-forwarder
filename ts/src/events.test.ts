@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bytesToHex } from "@noble/hashes/utils";
-import { address, getAddressEncoder, getU64Encoder } from "@solana/kit";
+import { address, getAddressEncoder, getU128Encoder, getU64Encoder } from "@solana/kit";
 
 import { decodeForwarderEventInstruction, EVENT_IX_TAG, EventDecodeError } from "./events.js";
 import { emergencyMigratingIdl, idl } from "./idl.js";
@@ -12,6 +12,7 @@ const OTHER = new Uint8Array(32).fill(3);
 const ROOT = new Uint8Array(32).fill(4);
 
 const u64Le = (v: bigint) => Uint8Array.from(getU64Encoder().encode(v));
+const u128Le = (v: bigint) => Uint8Array.from(getU128Encoder().encode(v));
 
 /** Event tag, the IDL's discriminator of `name`, then the body. */
 const eventIx = (name: string, body: Uint8Array[]): Uint8Array =>
@@ -35,11 +36,12 @@ const hex = bytesToHex;
 
 /** Every event either build emits, with its hand-built instruction data and its fields under their IDL names. */
 const cases: [string, Uint8Array, Record<string, unknown>][] = [
-  ["Wrapped", eventIx("Wrapped", [MINT, USER, u64Le(1_000_000n)]), { token: hex(MINT), from: hex(USER), amount: 1_000_000n }],
+  ["Wrapped", eventIx("Wrapped", [MINT, USER, u128Le(1_000_000n)]), { token: hex(MINT), from: hex(USER), amount: 1_000_000n }],
+  // The amount is the EVM forwarder's uint128: the decoder reads all 16 bytes.
   [
     "Unwrapped",
-    eventIx("Unwrapped", [MINT, USER, u64Le(2n ** 64n - 1n)]),
-    { token: hex(MINT), to: hex(USER), amount: 2n ** 64n - 1n },
+    eventIx("Unwrapped", [MINT, USER, u128Le(2n ** 128n - 1n)]),
+    { token: hex(MINT), to: hex(USER), amount: 2n ** 128n - 1n },
   ],
   ["Initialized", eventIx("Initialized", [u64Le(2n)]), { version: 2n }],
   [
@@ -105,11 +107,12 @@ describe("decodeForwarderEventInstruction", () => {
   it("rejects a body that ends short", () => {
     const short = (error: string) => `the event body does not decode: SolanaError: ${error}`;
     const u64 = short("Codec [u64] expected 8 bytes, got 7.");
+    const u128 = short("Codec [u128] expected 16 bytes, got 15.");
     const key = short("Codec [fixCodecSize] expected 32 bytes, got 31.");
     const bytes32 = short("Codec [u8] cannot decode empty byte arrays.");
     const expected: Record<string, string> = {
-      Wrapped: u64,
-      Unwrapped: u64,
+      Wrapped: u128,
+      Unwrapped: u128,
       Initialized: u64,
       OwnershipTransferred: key,
       Upgraded: bytes32,

@@ -404,14 +404,15 @@ dependencies = [
 
 [[package]]
 name = "anoma-pa-solana-client"
-version = "0.13.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce8241de52afd6e3d494ed7b872c13781b25709f2e7a0f8857fad27f8657a552"
+checksum = "fadcc102ce8dd0363ca47a072987685d08a89f3e3188086842932d074bd75cc7"
 dependencies = [
  "anchor-lang",
  "anoma-rm-risc0",
  "base64 0.22.1",
  "bincode",
+ "dotenvy",
  "heck 0.5.0",
  "risc0-zkvm",
  "serde",
@@ -428,6 +429,7 @@ dependencies = [
  "solana-transaction",
  "solana-transaction-error",
  "thiserror 2.0.21",
+ "url",
 ]
 
 [[package]]
@@ -485,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "anomapay-spl-token-forwarder-client"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "anchor-lang",
  "anoma-pa-solana-client",
@@ -1546,6 +1548,12 @@ dependencies = [
  "quote",
  "syn 3.0.6",
 ]
+
+[[package]]
+name = "dotenvy"
+version = "0.15.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
 name = "downcast-rs"
@@ -2922,8 +2930,8 @@ dependencies = [
 
 [[package]]
 name = "protocol-adapter"
-version = "2.0.0-rc.14"
-source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.14#9b7c7f9cad4b491a0339b7bff83a9dfed1e385e6"
+version = "2.0.0-rc.15"
+source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.15#e7ef395732f17c250cacf66e85a1bded8f034122"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
@@ -2935,6 +2943,8 @@ dependencies = [
  "hex-literal 1.1.0",
  "serde",
  "sha2-const-stable",
+ "solana-secp256k1",
+ "solana-secp256k1-recover",
  "solana-sha256-hasher",
 ]
 
@@ -5428,7 +5438,7 @@ dependencies = [
 
 [[package]]
 name = "spl-token-forwarder"
-version = "2.0.0-rc.13"
+version = "2.0.0-rc.14"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
