@@ -2931,7 +2931,7 @@ dependencies = [
 [[package]]
 name = "protocol-adapter"
 version = "2.0.0-rc.16"
-source = "git+https://github.com/anoma/solana-protocol-adapter?rev=9cdb65733f77f863eaf6dc4d7954d1c7b49ecb12#9cdb65733f77f863eaf6dc4d7954d1c7b49ecb12"
+source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.16#e39e77d60b78e41b7504d38368ec393cbf20be47"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
