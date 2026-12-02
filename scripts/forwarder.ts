@@ -35,6 +35,7 @@ import { Program } from "@anchor-lang/core";
 import { getCreateAssociatedTokenIdempotentInstructionAsync } from "@solana-program/token";
 import { appendTransactionMessageInstruction, createTransactionMessage, pipe, type Instruction } from "@solana/kit";
 import { confirmedProvider } from "../client/provider";
+import { forwarderEventsOfSignature } from "../client/events";
 import type { SplTokenForwarder as SplTokenForwarderIdl } from "../target/types/spl_token_forwarder";
 import { SplTokenForwarderInstance } from "../ts/src/contract";
 import { deriveForwarderConfigPda, deriveForwarderEscrowAuthority, deriveTokenAccount } from "../ts/src/pda";
@@ -52,9 +53,9 @@ const adapterProgramId = requirePubkey("PROTOCOL_ADAPTER_PROGRAM_ID", "the proto
 
 const requireMint = () => requirePubkey("STF_TOKEN_MINT", "the mint whose escrow to operate on");
 
-/** Sends `ix`, which the wallet signs and pays for. */
+/** Sends `ix`, which the wallet signs and pays for; its signature. */
 async function send(ix: Instruction) {
-  await provider.sendAndConfirm(
+  return provider.sendAndConfirm(
     pipe(createTransactionMessage({ version: 0 }), (m) => appendTransactionMessageInstruction(ix, m)),
   );
 }
@@ -130,10 +131,15 @@ async function reinitializeCommand() {
   );
   const existing = await requireConfig();
   const previous = Buffer.from(existing.logicRef).toString("hex");
-  await send(await instance.reinitializeIx(wallet.address, logicRef));
-  const config = await requireConfig();
+  const signature = await send(await instance.reinitializeIx(wallet.address, logicRef));
+  // Reported from the transaction, not a read after it: the endpoint answers
+  // from several nodes, and the next may not hold the write yet.
+  const events = await forwarderEventsOfSignature(provider.rpc, forwarder.address, signature);
+  const initialized = events.find((e) => e.name === "Initialized");
+  if (!initialized) throw new Error(`transaction ${signature} landed without Initialized`);
   console.log(
-    `✅ Logic ref rotated: ${previous} -> ${Buffer.from(config.logicRef).toString("hex")} (config version ${config.version})`,
+    `✅ Logic ref rotated: ${previous} -> ${Buffer.from(logicRef).toString("hex")} ` +
+      `(config version ${initialized.data.version}). Signature: ${signature}`,
   );
 }
 
