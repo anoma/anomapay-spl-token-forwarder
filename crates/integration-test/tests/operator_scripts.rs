@@ -127,7 +127,11 @@ async fn reinitialize_rotates_the_logic_ref() -> anyhow::Result<()> {
         &[("STF_LOGIC_REF", hex(&rotated))],
     )?;
     anyhow::ensure!(
-        ran.success && ran.stdout.contains("✅ Logic ref rotated"),
+        ran.success
+            && ran.stdout.contains(&format!(
+                "-> {} (config version {CONFIG_VERSION})",
+                hex(&rotated)
+            )),
         "{ran}"
     );
     let stored = config(&env, &program).await?;

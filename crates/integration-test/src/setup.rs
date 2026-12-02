@@ -179,28 +179,36 @@ pub async fn upgraded_to(build: &[u8]) -> anyhow::Result<(LocalEnv, OwnedForward
 }
 
 /// The forwarder `program`'s owner upgrades it in place to `code`, through
-/// its `upgrade`, the owner writing and paying for the buffer. The program
-/// data first grows to hold `code`, as `ops.sh upgrade` extends it: by the
-/// shortfall, at least the loader's minimum extension.
+/// its `upgrade`. The program data first grows to hold `code`, as `ops.sh
+/// upgrade` extends it: by the shortfall, at least the loader's minimum
+/// extension, the owner paying the extension's rent on top of what it holds.
 pub async fn upgrade<P>(
     env: &Environment<P>,
     program: &Pubkey,
     owner: &Keypair,
     code: &[u8],
 ) -> anyhow::Result<()> {
-    give_sol(env, &owner.pubkey(), 1_000_000_000)?;
-    let program_data = env
-        .protocol_adapter
-        .rpc
-        .get_account_data(&anoma_pa_solana_client::derive_program_data_address(
+    let rpc = &env.protocol_adapter.rpc;
+    let program_data = rpc
+        .get_account(&anoma_pa_solana_client::derive_program_data_address(
             program,
         ))
         .await
         .with_context(|| format!("{program} has no program data"))?;
-    let held = program_data.len() - UpgradeableLoaderState::size_of_programdata_metadata();
+    let held = program_data.data.len() - UpgradeableLoaderState::size_of_programdata_metadata();
     if code.len() > held {
         let shortfall = u32::try_from(code.len() - held)?
             .max(solana_loader_v3_interface::instruction::MINIMUM_EXTEND_PROGRAM_BYTES);
+        let rent = rpc
+            .get_minimum_balance_for_rent_exemption(program_data.data.len() + shortfall as usize)
+            .await
+            .context("failed to read the extended program data's rent")?
+            .saturating_sub(program_data.lamports);
+        let balance = rpc
+            .get_balance(&owner.pubkey())
+            .await
+            .with_context(|| format!("failed to read {}'s balance", owner.pubkey()))?;
+        give_sol(env, &owner.pubkey(), balance + rent)?;
         env.send(
             &[solana_loader_v3_interface::instruction::extend_program(
                 program,
