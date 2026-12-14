@@ -18,6 +18,7 @@ use anomapay_spl_token_forwarder_integration_test::refusal::{NOT_THE_OWNER, bala
 use anomapay_spl_token_forwarder_integration_test::setup::{
     self, OwnedForwarder, balance, create_mint, fund, mint_to, token_account,
 };
+use anyhow::Context;
 use solana_instruction::Instruction;
 use solana_keypair::Keypair;
 use solana_rpc_client_types::config::RpcProgramAccountsConfig;
@@ -25,6 +26,7 @@ use solana_rpc_client_types::filter::{Memcmp, RpcFilterType};
 use solana_signer::Signer;
 use spl_associated_token_account_interface::address::get_associated_token_address;
 use surfpool_sdk::Pubkey;
+use surfpool_sdk::cheatcodes::builders::SetAccount;
 
 /// What a test escrows of a fresh mint: 500 tokens at 6 decimals.
 const ESCROWED: u64 = 500_000_000;
@@ -395,6 +397,113 @@ async fn close_escrow_closes_an_empty_escrow() -> anyhow::Result<()> {
             .value
             .is_none(),
         "the empty escrow account is closed"
+    );
+    Ok(())
+}
+
+// The paused check reads the adapter's state; an account that is not that
+// state, in the layout the adapter this build pairs with writes, is refused
+// whatever it holds.
+
+#[tokio::test(flavor = "multi_thread")]
+async fn close_config_refuses_another_account_as_the_adapters_state() -> anyhow::Result<()> {
+    let (env, local) = paused().await?;
+    let program = local.forwarder.program;
+    let (config, _) = derive_forwarder_config_pda(&program);
+    refuses(
+        &env,
+        close_config_ix(&program, &local.owner.pubkey(), &config),
+        &[&local.owner],
+        "Error Code: InvalidPaState.",
+    )
+    .await
+}
+
+/// `close_config`, with the paused adapter's state rewritten by `rewrite`,
+/// is refused as not the adapter's state.
+async fn close_config_refuses_the_adapters_state_rewritten(
+    rewrite: impl FnOnce(&mut Vec<u8>),
+) -> anyhow::Result<()> {
+    let (env, local) = paused().await?;
+    let address = pa_state(&env);
+    let account = env.protocol_adapter.rpc.get_account(&address).await?;
+    let mut data = account.data;
+    rewrite(&mut data);
+    env.surfnet()?
+        .cheatcodes()
+        .execute(
+            SetAccount::new(address)
+                .lamports(account.lamports)
+                .data(data)
+                .owner(account.owner)
+                .executable(account.executable),
+        )
+        .context("failed to rewrite the adapter's state")?;
+    refuses(
+        &env,
+        close_config_ix(&local.forwarder.program, &local.owner.pubkey(), &address),
+        &[&local.owner],
+        "Error Code: InvalidPaState.",
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn close_config_refuses_a_truncated_adapter_state() -> anyhow::Result<()> {
+    close_config_refuses_the_adapters_state_rewritten(|data| {
+        data.pop();
+    })
+    .await
+}
+
+// The schema version is the byte after the account's 8-byte discriminator.
+#[tokio::test(flavor = "multi_thread")]
+async fn close_config_refuses_an_adapter_state_of_another_schema_version() -> anyhow::Result<()> {
+    close_config_refuses_the_adapters_state_rewritten(|data| data[8] = data[8].wrapping_add(1))
+        .await
+}
+
+// The adapter's state is recognized by its address: a copy of the paused
+// state at another address, passed while the adapter runs, is refused and
+// drains nothing.
+#[tokio::test(flavor = "multi_thread")]
+async fn close_escrow_refuses_a_paused_state_at_another_address() -> anyhow::Result<()> {
+    let (mut env, local) = paused().await?;
+    let paused_state = env
+        .protocol_adapter
+        .rpc
+        .get_account(&pa_state(&env))
+        .await?;
+    env.protocol_adapter.unpause().await?;
+    let copy = Pubkey::new_unique();
+    env.surfnet()?
+        .cheatcodes()
+        .execute(
+            SetAccount::new(copy)
+                .lamports(paused_state.lamports)
+                .data(paused_state.data)
+                .owner(paused_state.owner)
+                .executable(paused_state.executable),
+        )
+        .context("failed to write the copy of the adapter's state")?;
+    let owner = local.owner.pubkey();
+    let (mint, escrow, recipient_account) = funded_escrow(&env, &local, &owner).await?;
+    refuses(
+        &env,
+        close_escrow_ix(
+            &local.forwarder.program,
+            &owner,
+            &copy,
+            &mint,
+            &recipient_account,
+        ),
+        &[&local.owner],
+        "Error Code: InvalidPaState.",
+    )
+    .await?;
+    anyhow::ensure!(
+        balances(&env, &[escrow, recipient_account]).await? == [ESCROWED, 0],
+        "no tokens move"
     );
     Ok(())
 }

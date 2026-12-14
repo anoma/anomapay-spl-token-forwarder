@@ -71,7 +71,7 @@ pub fn read_pa_state(config: &Config, pa_state: &AccountInfo) -> Result<PAStateA
 /// type. Data that is not a PA state account in the layout the adapter this
 /// build pairs with writes (wrong discriminator, truncated, another schema
 /// version) is an error, never a state.
-pub fn decode_pa_state(data: &[u8]) -> Result<PAStateAccount> {
+fn decode_pa_state(data: &[u8]) -> Result<PAStateAccount> {
     let state = PAStateAccount::try_deserialize(&mut &data[..])
         .map_err(|_| crate::ErrorCode::InvalidPaState)?;
     require!(
@@ -119,7 +119,7 @@ pub const NONCES_PER_WORD: u64 = 256;
 /// bitmap as it is; a wrap only reads and sets bits, so no signer reaches the
 /// forwarder through the adapter's CPI.
 #[account]
-#[derive(InitSpace, Default)]
+#[derive(InitSpace)]
 pub struct NonceBitmap {
     pub bits: [u8; 32],
     /// The canonical bump of the bitmap's address, stored by `init_nonce_bitmap`.
@@ -162,7 +162,7 @@ impl NonceBitmap {
 
 /// The bitmap word a nonce lives in and its bit within that word.
 #[inline]
-pub fn nonce_to_word_and_bit(nonce: u64) -> (u64, u8) {
+pub(crate) fn nonce_to_word_and_bit(nonce: u64) -> (u64, u8) {
     (nonce / NONCES_PER_WORD, (nonce % NONCES_PER_WORD) as u8)
 }
 
@@ -171,7 +171,7 @@ pub const SIGNED_MESSAGE_LEN: usize = 44;
 
 /// Standard base64 of a 32-byte hash. Wallets reject raw binary in
 /// signMessage as a possible transaction, so the user signs text.
-pub fn base64_of_hash(hash: &[u8; 32]) -> [u8; SIGNED_MESSAGE_LEN] {
+fn base64_of_hash(hash: &[u8; 32]) -> [u8; SIGNED_MESSAGE_LEN] {
     let mut out = [0u8; SIGNED_MESSAGE_LEN];
     STANDARD
         .encode_slice(hash, &mut out)
