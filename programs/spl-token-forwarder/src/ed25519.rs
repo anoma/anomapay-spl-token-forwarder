@@ -19,24 +19,23 @@ use crate::ErrorCode;
 /// signature seven u16 LE fields (signature offset and instruction index,
 /// public key offset and instruction index, message offset, size and
 /// instruction index), then the data those offsets point at.
-pub const ED25519_MIN_INSTRUCTION_SIZE: usize = 16;
+const ED25519_MIN_INSTRUCTION_SIZE: usize = 16;
 /// Instruction index meaning "the data is in this instruction".
-pub const CURRENT_INSTRUCTION_INDEX: u16 = 0xFFFF;
+const CURRENT_INSTRUCTION_INDEX: u16 = 0xFFFF;
 
 /// Where the first signature's public key and message lie within the
 /// instruction data. The signature itself is never read: the precompile
 /// verified it before this program ran.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Ed25519Offsets {
-    pub pubkey_offset: usize,
-    pub message_offset: usize,
-    pub message_size: usize,
+struct Ed25519Offsets {
+    pubkey_offset: usize,
+    message_offset: usize,
+    message_size: usize,
 }
 
 /// Parse the first signature's offsets. Every instruction index must be
 /// `CURRENT_INSTRUCTION_INDEX`: data referenced from another instruction is
 /// not verified against this instruction's bytes.
-pub fn parse_ed25519_offsets(ix_data: &[u8]) -> core::result::Result<Ed25519Offsets, ErrorCode> {
+fn parse_ed25519_offsets(ix_data: &[u8]) -> core::result::Result<Ed25519Offsets, ErrorCode> {
     if ix_data.len() < ED25519_MIN_INSTRUCTION_SIZE || ix_data[0] == 0 {
         return Err(ErrorCode::InvalidEd25519Instruction);
     }
@@ -60,7 +59,7 @@ pub fn parse_ed25519_offsets(ix_data: &[u8]) -> core::result::Result<Ed25519Offs
 }
 
 /// Check that the instruction's public key and message are the expected ones.
-pub fn validate_ed25519_data(
+fn validate_ed25519_data(
     ix_data: &[u8],
     offsets: &Ed25519Offsets,
     expected_pubkey: &[u8; 32],

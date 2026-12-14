@@ -5443,7 +5443,6 @@ dependencies = [
  "anchor-lang",
  "anoma-rm-core",
  "base64 0.21.7",
- "hex-literal 1.1.0",
  "protocol-adapter",
  "serde_json",
  "solana-instructions-sysvar 5.0.0",

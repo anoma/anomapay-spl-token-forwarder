@@ -350,14 +350,14 @@ async fn refuses_a_wrap_whose_authorization_is_not_at_the_instruction_index_its_
     .await
 }
 
-// Two wraps of adjacent nonces in one word, across a byte of its bitmap,
-// mark exactly those two nonces used.
+// Two wraps of adjacent nonces in the bitmap's second word (nonces 256 to
+// 511), across a byte of it, mark exactly those two nonces used.
 #[tokio::test(flavor = "multi_thread")]
 async fn wraps_mark_exactly_their_nonces_used() -> anyhow::Result<()> {
     let (mut env, local, owner) = local().await?;
     let forwarder = &local.forwarder;
     forwarder
-        .wrap(&mut env, &owner, AMOUNT, 7, "wrap/7")
+        .wrap(&mut env, &owner, AMOUNT, 263, "wrap/263")
         .await?;
     fund(
         &env,
@@ -368,16 +368,16 @@ async fn wraps_mark_exactly_their_nonces_used() -> anyhow::Result<()> {
     )
     .await?;
     forwarder
-        .wrap(&mut env, &owner, AMOUNT, 8, "wrap/8")
+        .wrap(&mut env, &owner, AMOUNT, 264, "wrap/264")
         .await?;
 
     let (address, _) = derive_nonce_bitmap_pda(
         &forwarder.program,
         &forwarder.user.pubkey(),
-        nonce_word_index(7),
+        nonce_word_index(263),
     );
     let bitmap = nonce_bitmap(&env, &address).await?;
-    for (nonce, used) in [(6, false), (7, true), (8, true), (9, false)] {
+    for (nonce, used) in [(262, false), (263, true), (264, true), (265, false)] {
         anyhow::ensure!(
             nonce_is_used(&bitmap, nonce) == used,
             "nonce {nonce} is {}used",

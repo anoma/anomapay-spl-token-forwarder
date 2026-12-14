@@ -463,6 +463,51 @@ async fn close_config_refuses_an_adapter_state_of_another_schema_version() -> an
         .await
 }
 
+// The adapter's state is recognized by its address: a copy of the paused
+// state at another address, passed while the adapter runs, is refused and
+// drains nothing.
+#[tokio::test(flavor = "multi_thread")]
+async fn close_escrow_refuses_a_paused_state_at_another_address() -> anyhow::Result<()> {
+    let (mut env, local) = paused().await?;
+    let paused_state = env
+        .protocol_adapter
+        .rpc
+        .get_account(&pa_state(&env))
+        .await?;
+    env.protocol_adapter.unpause().await?;
+    let copy = Pubkey::new_unique();
+    env.surfnet()?
+        .cheatcodes()
+        .execute(
+            SetAccount::new(copy)
+                .lamports(paused_state.lamports)
+                .data(paused_state.data)
+                .owner(paused_state.owner)
+                .executable(paused_state.executable),
+        )
+        .context("failed to write the copy of the adapter's state")?;
+    let owner = local.owner.pubkey();
+    let (mint, escrow, recipient_account) = funded_escrow(&env, &local, &owner).await?;
+    refuses(
+        &env,
+        close_escrow_ix(
+            &local.forwarder.program,
+            &owner,
+            &copy,
+            &mint,
+            &recipient_account,
+        ),
+        &[&local.owner],
+        "Error Code: InvalidPaState.",
+    )
+    .await?;
+    anyhow::ensure!(
+        balances(&env, &[escrow, recipient_account]).await? == [ESCROWED, 0],
+        "no tokens move"
+    );
+    Ok(())
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn close_config_closes_the_config_and_refunds_its_rent() -> anyhow::Result<()> {
     let (env, local) = paused().await?;
