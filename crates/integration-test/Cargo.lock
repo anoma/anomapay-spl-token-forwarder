@@ -1407,7 +1407,8 @@ dependencies = [
 [[package]]
 name = "anoma-pa-solana-client"
 version = "0.16.0"
-source = "git+https://github.com/anoma/anoma-pa-solana-client?rev=9b7001ce80ea05a6333d09c07e310cd38671064d#9b7001ce80ea05a6333d09c07e310cd38671064d"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a5766c267b8e398bb373584110fc6159e09d49cb15e083135c07f3ad6af14bc"
 dependencies = [
  "agave-feature-set",
  "anchor-lang",
@@ -1443,7 +1444,7 @@ dependencies = [
 [[package]]
 name = "anoma-pa-solana-integration-test"
 version = "0.14.0"
-source = "git+https://github.com/anoma/solana-protocol-adapter?rev=892508c3163389e85ed1c9405958377514e8965e#892508c3163389e85ed1c9405958377514e8965e"
+source = "git+https://github.com/anoma/solana-protocol-adapter?tag=bindings%2Fv0.14.0#b03be2be206c437e34b3464d42781ead9f6307f6"
 dependencies = [
  "anchor-lang",
  "anoma-pa-solana-client 0.16.0",
@@ -4255,7 +4256,7 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 [[package]]
 name = "emergency_migrating_transfer_library"
 version = "2.0.0-rc.16"
-source = "git+https://github.com/anoma/anomapay-solana-resource?rev=bb50aa54e16d243da5fd7230fa08447b2396902e#bb50aa54e16d243da5fd7230fa08447b2396902e"
+source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.16#07f8fc4500b3617cfe7a9291620c467f0c2c2334"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
@@ -4270,7 +4271,7 @@ dependencies = [
 [[package]]
 name = "emergency_migrating_transfer_witness"
 version = "2.0.0-rc.12"
-source = "git+https://github.com/anoma/anomapay-solana-resource?rev=bb50aa54e16d243da5fd7230fa08447b2396902e#bb50aa54e16d243da5fd7230fa08447b2396902e"
+source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.16#07f8fc4500b3617cfe7a9291620c467f0c2c2334"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
@@ -14625,7 +14626,7 @@ dependencies = [
 [[package]]
 name = "transfer_library"
 version = "2.0.0-rc.16"
-source = "git+https://github.com/anoma/anomapay-solana-resource?rev=bb50aa54e16d243da5fd7230fa08447b2396902e#bb50aa54e16d243da5fd7230fa08447b2396902e"
+source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.16#07f8fc4500b3617cfe7a9291620c467f0c2c2334"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
@@ -14639,7 +14640,7 @@ dependencies = [
 [[package]]
 name = "transfer_witness"
 version = "2.0.0-rc.12"
-source = "git+https://github.com/anoma/anomapay-solana-resource?rev=bb50aa54e16d243da5fd7230fa08447b2396902e#bb50aa54e16d243da5fd7230fa08447b2396902e"
+source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.16#07f8fc4500b3617cfe7a9291620c467f0c2c2334"
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",

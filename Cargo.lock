@@ -405,7 +405,8 @@ dependencies = [
 [[package]]
 name = "anoma-pa-solana-client"
 version = "0.16.0"
-source = "git+https://github.com/anoma/anoma-pa-solana-client?rev=9b7001ce80ea05a6333d09c07e310cd38671064d#9b7001ce80ea05a6333d09c07e310cd38671064d"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a5766c267b8e398bb373584110fc6159e09d49cb15e083135c07f3ad6af14bc"
 dependencies = [
  "anchor-lang",
  "anoma-rm-risc0",
@@ -2930,7 +2931,7 @@ dependencies = [
 [[package]]
 name = "protocol-adapter"
 version = "2.0.0-rc.17"
-source = "git+https://github.com/anoma/solana-protocol-adapter?rev=892508c3163389e85ed1c9405958377514e8965e#892508c3163389e85ed1c9405958377514e8965e"
+source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.17#b03be2be206c437e34b3464d42781ead9f6307f6"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
