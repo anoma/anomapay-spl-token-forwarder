@@ -5,9 +5,9 @@
 //! emergency-migrating build's reads are checked in `emergency_migrating.rs`,
 //! after its incident.
 
+use anoma_pa_solana_client::contract;
 use anomapay_spl_token_forwarder_client::contract::SplTokenForwarderInstance;
 use anomapay_spl_token_forwarder_client::derive_forwarder_config_pda;
-use anomapay_spl_token_forwarder_client::error::{BindingsError, BindingsResult};
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
 use anomapay_spl_token_forwarder_integration_test::setup::{self, Build};
 use solana_keypair::Keypair;
@@ -87,11 +87,11 @@ async fn every_read_answers_what_the_forwarder_was_set_up_with() -> anyhow::Resu
 fn missing<T: std::fmt::Debug>(
     config: Pubkey,
     read: &str,
-    result: BindingsResult<T>,
+    result: contract::Result<T>,
 ) -> anyhow::Result<()> {
     println!("{read}: {result:?}");
     anyhow::ensure!(
-        matches!(&result, Err(BindingsError::AccountMissing { address }) if *address == config),
+        matches!(&result, Err(contract::Error::AccountMissing { address }) if *address == config),
         "{read} on a forwarder never initialized is {result:?}, not AccountMissing of its \
          config {config}"
     );

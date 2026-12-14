@@ -66,7 +66,9 @@ async fn settles_an_unwrap_the_recipient_receives_the_tokens_from_escrow() -> an
     // Mirrors ERC20Forwarder's `Unwrapped` event, a CPI event like `Wrapped`.
     let event = sole_event::<Unwrapped>(&executed, &forwarder.program)?;
     anyhow::ensure!(
-        event.token == forwarder.mint && event.to == recipient && event.amount == AMOUNT,
+        event.token == forwarder.mint
+            && event.to == recipient
+            && event.amount == u128::from(AMOUNT),
         "the Unwrapped event {event:?} is not the release of {AMOUNT} to {recipient}"
     );
     Ok(())
@@ -154,9 +156,10 @@ async fn refuses_an_unwrap_that_draws_another_mints_escrow() -> anyhow::Result<(
     .await
 }
 
-// The EVM forwarder reverts an unwrap to itself (BalanceMismatch: its balance
-// does not grow by the amount). Released to the escrow authority, the tokens
-// would never leave custody while the resource is spent.
+// Mirrors ERC20Forwarder's BalanceMismatch: an unwrap to the forwarder itself
+// leaves its balance where it was, not lower by the amount. Released to the
+// escrow authority, the tokens would never leave custody while the resource
+// is spent.
 #[tokio::test(flavor = "multi_thread")]
 async fn refuses_an_unwrap_whose_recipient_is_the_escrow_authority() -> anyhow::Result<()> {
     let (mut env, local, wrapped, owner) = wrapped().await?;
@@ -171,7 +174,7 @@ async fn refuses_an_unwrap_whose_recipient_is_the_escrow_authority() -> anyhow::
         forwarder,
         tx,
         |_| {},
-        "Error Code: UnwrapToEscrow.",
+        "Error Code: BalanceMismatch.",
         &unmoved,
     )
     .await

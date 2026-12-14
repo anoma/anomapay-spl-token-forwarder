@@ -33,19 +33,19 @@ pub use state::*;
 declare_id!(Pubkey::from_str_const(env!("FORWARDER_PROGRAM_ID")));
 
 /// Mirrors EVM: `event Wrapped(address indexed token, address indexed from, uint128 amount);`
-#[event(discriminator = &event_discriminator("Wrapped(pubkey,pubkey,u64)"))]
+#[event(discriminator = &event_discriminator("Wrapped(pubkey,pubkey,u128)"))]
 pub struct Wrapped {
     pub token: Pubkey,
     pub from: Pubkey,
-    pub amount: u64,
+    pub amount: u128,
 }
 
 /// Mirrors EVM: `event Unwrapped(address indexed token, address indexed to, uint128 amount);`
-#[event(discriminator = &event_discriminator("Unwrapped(pubkey,pubkey,u64)"))]
+#[event(discriminator = &event_discriminator("Unwrapped(pubkey,pubkey,u128)"))]
 pub struct Unwrapped {
     pub token: Pubkey,
     pub to: Pubkey,
-    pub amount: u64,
+    pub amount: u128,
 }
 
 /// Mirrors OpenZeppelin Initializable: `event Initialized(uint64 version);`
@@ -611,19 +611,17 @@ fn execute_wrap<'info>(ctx: &Context<'info, ForwardCall<'info>>, input: &[u8]) -
     emit_cpi!(Wrapped {
         token: wrap.token_mint,
         from: wrap.user,
-        amount: wrap.amount,
+        amount: wrap.amount.into(),
     });
     Ok(())
 }
 
 fn execute_unwrap(ctx: &Context<ForwardCall>, input: &[u8]) -> Result<()> {
     let unwrap = UnwrapInput::try_from_bytes(input)?;
-    // Released to the escrow authority, the tokens would never leave custody
-    // while the resource is spent; the EVM forwarder reverts an unwrap to
-    // itself (its balance does not grow by the amount).
+    // The EVM forwarder's balance check (`BalanceMismatch`).
     require!(
         unwrap.recipient != ESCROW_AUTHORITY,
-        ErrorCode::UnwrapToEscrow
+        ErrorCode::BalanceMismatch
     );
 
     let [escrow_ata, recipient_ata, escrow_authority, token_program, ..] = ctx.remaining_accounts
@@ -648,7 +646,7 @@ fn execute_unwrap(ctx: &Context<ForwardCall>, input: &[u8]) -> Result<()> {
     emit_cpi!(Unwrapped {
         token: unwrap.token_mint,
         to: unwrap.recipient,
-        amount: unwrap.amount,
+        amount: unwrap.amount.into(),
     });
     Ok(())
 }
@@ -665,12 +663,17 @@ pub struct Initialize<'info> {
     #[account(mut)]
     pub authority: Signer<'info>,
 
+    /// OpenZeppelin's `initializer` error for a second initialize, whoever
+    /// signs it: an initialized config's version is not zero. What refuses
+    /// the call is the upgrade authority `initialize` handed to the program;
+    /// this constraint, which Anchor checks first, names the refusal.
     #[account(
-        init,
+        init_if_needed,
         payer = authority,
         space = Config::ACCOUNT_SIZE,
         seeds = [CONFIG_SEED],
-        bump
+        bump,
+        constraint = config.version == 0 @ ErrorCode::InvalidInitialization
     )]
     pub config: Account<'info, Config>,
 
