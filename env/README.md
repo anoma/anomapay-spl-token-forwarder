@@ -1,31 +1,31 @@
 # Program addresses and keypairs
 
-The forwarder reads its address at compile time, and so does the adapter
-crate it builds against: their `declare_id!`s take
-`FORWARDER_PROGRAM_ID` and `PROTOCOL_ADAPTER_PROGRAM_ID`. The adapter crate
-also reads the verifier router and selector its build compiles in,
-`RISC_ZERO_VERIFIER_ROUTER` and `RISC_ZERO_VERIFIER_SELECTOR`, the values the
-adapter repository's `env/<cluster>.env` gives that cluster's adapter. The
-emergency-migrating build also reads `LEGACY_FORWARDER_PROGRAM_ID`, the
-cluster's legacy SPL token forwarder whose resources it migrates too, or the
-zero key (`11111111111111111111111111111111`) where none exists, as the EVM
-draft takes the chain's legacy ERC20 forwarder. The scripts export all five
-from the files here:
+The files in this directory give the addresses that the forwarder build reads at compile time. The scripts export the five variables below from these files.
 
-- `localnet.env`: the addresses on a local runtime, where the tests load the
-  forwarder and the adapter.
-- `<cluster>.env` (`devnet.env`, and `mainnet.env` from the first mainnet
-  deploy): the forwarder deployed to that cluster, and the adapter of the same
-  cluster it is initialized with.
+The forwarder and the adapter crate that it builds against read their addresses at compile time:
 
-The forwarder's keypair is never committed. It is needed only to create the
-program at its address, on its first deploy to a cluster; upgrades go by
-address. Each operator names the keypair path in the uncommitted
-`<cluster>.keys.env`:
+- `FORWARDER_PROGRAM_ID`: the `declare_id!` of the forwarder.
+- `PROTOCOL_ADAPTER_PROGRAM_ID`: the `declare_id!` of the adapter crate.
+
+The adapter crate also reads the verifier router and selector that its build compiles in:
+
+- `RISC_ZERO_VERIFIER_ROUTER` and `RISC_ZERO_VERIFIER_SELECTOR`. These are the values that `env/<cluster>.env` in the adapter repository gives to the adapter of that cluster.
+
+The emergency-migrating build also reads one more address:
+
+- `LEGACY_FORWARDER_PROGRAM_ID`: the legacy SPL token forwarder of the cluster. The build also migrates the resources of that forwarder, as the EVM draft takes the legacy ERC20 forwarder of the chain. If the cluster has no legacy forwarder, the value is the zero key (`11111111111111111111111111111111`).
+
+## Files
+
+- `localnet.env`: the addresses on a local runtime, where the tests load the forwarder and the adapter.
+- `<cluster>.env` (`devnet.env`, and `mainnet.env` from the first mainnet deploy): the forwarder that is deployed to that cluster. The file also gives the adapter of the same cluster, which the forwarder is initialized with.
+
+## The program keypair
+
+Do not commit the keypair of the forwarder. The keypair is necessary only to create the program at its address, on its first deploy to a cluster. Upgrades use the address. Each operator writes the keypair path in the uncommitted file `<cluster>.keys.env`:
 
 ```
 FORWARDER_PROGRAM_KEYPAIR=/path/outside/the/repository/spl_token_forwarder-keypair.json
 ```
 
-A deploy refuses a keypair whose address is not the one `<cluster>.env` gives
-the forwarder.
+A deploy refuses a keypair if its address is not the forwarder address in `<cluster>.env`.
