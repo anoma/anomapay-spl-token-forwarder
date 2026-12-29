@@ -486,7 +486,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "anomapay-spl-token-forwarder-client"
+name = "anomapay-spl-token-forwarder-bindings"
 version = "0.15.0"
 dependencies = [
  "anchor-lang",
@@ -517,7 +517,7 @@ name = "anomapay-spl-token-forwarder-program-tests"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
- "anomapay-spl-token-forwarder-client",
+ "anomapay-spl-token-forwarder-bindings",
  "spl-token-forwarder",
 ]
 

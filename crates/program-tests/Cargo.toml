@@ -9,7 +9,7 @@ publish = false
 
 [dev-dependencies]
 anchor-lang = { workspace = true }
-anomapay-spl-token-forwarder-client = { path = "../client" }
+anomapay-spl-token-forwarder-bindings = { path = "../client" }
 spl-token-forwarder = { path = "../../programs/spl-token-forwarder", features = ["no-entrypoint"] }
 
 [[test]]

@@ -12,7 +12,7 @@ use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
 use anoma_pa_testkit::fixtures::passthrough;
 use anoma_pa_testkit::{execute_tx, prove_actions};
 use anoma_rm_risc0::utils::bytes_to_words;
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::{
     constants::FORWARDER_UNWRAP_NUM_ACCOUNTS, forwarder::build_unwrap_forwarder_accounts,
     input::encode_unwrap_forwarder_input,
 };

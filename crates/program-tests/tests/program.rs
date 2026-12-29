@@ -2,7 +2,7 @@
 //! program parses, and the addresses and sizes it derives are the program's.
 
 use anchor_lang::prelude::Pubkey;
-use anomapay_spl_token_forwarder_client as client;
+use anomapay_spl_token_forwarder_bindings as client;
 use spl_token_forwarder::state::{NonceBitmap, UnwrapInput, WrapInput, NONCE_BITMAP_SEED};
 
 /// The client library encodes the wrap input this program parses, and the

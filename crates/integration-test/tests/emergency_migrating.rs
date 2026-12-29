@@ -24,17 +24,17 @@ use anoma_pa_testkit::{execute_tx, latest_root, prove_actions};
 use anoma_rm_risc0::Digest;
 use anoma_rm_risc0::resource::Resource;
 use anoma_rm_risc0::utils::bytes_to_words;
-use anomapay_spl_token_forwarder_client::emergency_migrating::{
+use anomapay_spl_token_forwarder_bindings::emergency_migrating::{
     derive_migration_record_pda, derive_vulnerable_logic_refs_pda, init_migration_record_ix,
     reinitialize_ix,
 };
-use anomapay_spl_token_forwarder_client::generated::emergency_migrating_spl_token_forwarder::constants::CONFIG_VERSION as EMERGENCY_MIGRATING_CONFIG_VERSION;
-use anomapay_spl_token_forwarder_client::generated::emergency_migrating_spl_token_forwarder::events::{
+use anomapay_spl_token_forwarder_bindings::generated::emergency_migrating_spl_token_forwarder::constants::CONFIG_VERSION as EMERGENCY_MIGRATING_CONFIG_VERSION;
+use anomapay_spl_token_forwarder_bindings::generated::emergency_migrating_spl_token_forwarder::events::{
     Initialized, LogicRefReplaced, Migrated, VulnerableLogicRefListed,
 };
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constants::CONFIG_VERSION;
-use anomapay_spl_token_forwarder_client::contract::EmergencyMigratingSplTokenForwarderInstance;
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::constants::CONFIG_VERSION;
+use anomapay_spl_token_forwarder_bindings::contract::EmergencyMigratingSplTokenForwarderInstance;
+use anomapay_spl_token_forwarder_bindings::{
     accounts::decode_vulnerable_logic_refs,
     constants::forwarder_migrate_num_accounts,
     forwarder,
@@ -1059,7 +1059,7 @@ async fn a_migration_refuses_trailing_bytes() -> anyhow::Result<()> {
         entries: vec![entry.clone()],
     };
     // The client supplies the accounts of the well-formed migration.
-    let accounts = anomapay_spl_token_forwarder_client::settlement::settlement_calls(
+    let accounts = anomapay_spl_token_forwarder_bindings::settlement::settlement_calls(
         &program,
         &incident.env.protocol_adapter.program,
         &incident.env.protocol_adapter.payer_pubkey(),

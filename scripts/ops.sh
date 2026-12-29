@@ -571,8 +571,8 @@ case "$COMMAND" in
     cargo clippy -p spl-token-forwarder --features cpi --all-targets -- -D warnings
     # The client's wire formats and generated bindings without the Solana SDK,
     # and the client with its RPC code (the submitter, the instances).
-    cargo clippy -p anomapay-spl-token-forwarder-client --no-default-features --all-targets -- -D warnings
-    cargo clippy -p anomapay-spl-token-forwarder-client --all-features --all-targets -- -D warnings
+    cargo clippy -p anomapay-spl-token-forwarder-bindings --no-default-features --all-targets -- -D warnings
+    cargo clippy -p anomapay-spl-token-forwarder-bindings --all-features --all-targets -- -D warnings
     # The client checked against the emergency-migrating build.
     cargo clippy -p anomapay-spl-token-forwarder-program-tests --features emergency-migrating --all-targets -- -D warnings
     (cd crates/integration-test && cargo clippy --all-targets --features e2e,scripts -- -D warnings)
@@ -582,7 +582,7 @@ case "$COMMAND" in
     cargo test --workspace
     # The client's RPC code (the instances), which the workspace's default
     # features leave out.
-    cargo test -p anomapay-spl-token-forwarder-client --all-features
+    cargo test -p anomapay-spl-token-forwarder-bindings --all-features
     cargo test -p spl-token-forwarder --features "$EMERGENCY_MIGRATING_FEATURES"
     # The client against the emergency-migrating build; the workspace pass
     # runs it against the production build.

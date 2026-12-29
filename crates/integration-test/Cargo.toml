@@ -33,7 +33,7 @@ anoma-pa-solana-client = "0.16.0"
 anoma-pa-testkit = { git = "https://github.com/anoma/pa-testkit", rev = "3d20016a956d8b75433d0ef2804768d7c07868d6", default-features = false, features = [
   "fixtures",
 ] }
-anomapay-spl-token-forwarder-client = { path = "../client", features = ["rpc"] }
+anomapay-spl-token-forwarder-bindings = { path = "../client", features = ["rpc"] }
 anoma-rm-risc0 = { version = "=2.0.0", default-features = false, features = ["transaction"] }
 anoma-rm-risc0-gadgets = "=2.0.0"
 # The AnomaPay transfer resource whose logic ref (`TOKEN_TRANSFER_ID`) the

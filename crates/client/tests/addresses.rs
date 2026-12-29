@@ -2,7 +2,7 @@
 //! and operate each cluster's forwarder with. They need no cluster and hold
 //! everywhere, so they run on every push.
 
-use anomapay_spl_token_forwarder_client::addresses::{
+use anomapay_spl_token_forwarder_bindings::addresses::{
     spl_token_forwarder_deployments_map, Environment,
 };
 use solana_cluster_type::ClusterType;

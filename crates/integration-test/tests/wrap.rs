@@ -9,8 +9,8 @@ use anoma_pa_solana_client::settlement::{CallAccounts, transaction_size};
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::test_forwarder;
 use anoma_pa_testkit::transaction::Transaction;
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::events::Wrapped;
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::events::Wrapped;
+use anomapay_spl_token_forwarder_bindings::{
     forwarder::{init_nonce_bitmap_ix, nonce_word_index},
     pda::{derive_forwarder_escrow_authority, derive_nonce_bitmap_pda},
 };

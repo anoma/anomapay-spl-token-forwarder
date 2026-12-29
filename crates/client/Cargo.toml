@@ -1,5 +1,5 @@
 [package]
-name = "anomapay-spl-token-forwarder-client"
+name = "anomapay-spl-token-forwarder-bindings"
 version = "0.15.0"
 edition = "2021"
 license = "MIT"

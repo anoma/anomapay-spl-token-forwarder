@@ -9,10 +9,10 @@ use anoma_pa_solana_client::pda::derive_program_data_address;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::executed::Executed;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::events::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::events::{
     OwnershipTransferred, Upgraded,
 };
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::{
     forwarder::{reinitialize_ix, renounce_ownership_ix, transfer_ownership_ix, upgrade_ixs},
     pda::derive_forwarder_config_pda,
 };

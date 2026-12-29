@@ -1,6 +1,6 @@
 [![CI](https://github.com/anoma/anomapay-spl-token-forwarder/actions/workflows/ci.yml/badge.svg)](https://github.com/anoma/anomapay-spl-token-forwarder/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-# AnomaPay SPL Token Forwarder Client
+# AnomaPay SPL Token Forwarder Bindings
 
 This crate provides [Rust](https://www.rust-lang.org/) bindings to the AnomaPay SPL token forwarder, which is the Solana program in this repository. The bindings for the adapter itself are in [anoma-pa-solana-client](https://github.com/anoma/anoma-pa-solana-client).
 
@@ -58,7 +58,7 @@ On macOS, remove `-s -- --daemon` from the command. In a checkout of this reposi
 Each `bindings/v*` tag has a release of the crate on crates.io at the version of the tag:
 
 ```toml
-anomapay-spl-token-forwarder-client = "0.15.0"
+anomapay-spl-token-forwarder-bindings = "0.15.0"
 ```
 
 ### Build
@@ -66,7 +66,7 @@ anomapay-spl-token-forwarder-client = "0.15.0"
 Run
 
 ```sh
-./scripts/dev.sh run cargo build -p anomapay-spl-token-forwarder-client --all-features
+./scripts/dev.sh run cargo build -p anomapay-spl-token-forwarder-bindings --all-features
 ```
 
 ### Features
@@ -91,7 +91,7 @@ With `--no-default-features`, the crate keeps these parts, which need only `anch
 To test the crate, run
 
 ```sh
-./scripts/dev.sh run cargo test -p anomapay-spl-token-forwarder-client --all-features
+./scripts/dev.sh run cargo test -p anomapay-spl-token-forwarder-bindings --all-features
 ```
 
 The unit tests check the instruction builders, the inputs and the derived addresses:
@@ -118,5 +118,5 @@ The integration tests of the repository test the reads of the instances against 
 At each deployment and upgrade, run `tests/deployed.rs`. It checks that every recorded program exists and is executable on its cluster. It also checks that the instance of the environment on that cluster is at that program:
 
 ```sh
-HELIUS_DEVNET_URL=<the Helius devnet endpoint> ./scripts/dev.sh run cargo test -p anomapay-spl-token-forwarder-client --all-features --test deployed -- --ignored
+HELIUS_DEVNET_URL=<the Helius devnet endpoint> ./scripts/dev.sh run cargo test -p anomapay-spl-token-forwarder-bindings --all-features --test deployed -- --ignored
 ```

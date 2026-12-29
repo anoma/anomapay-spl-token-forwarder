@@ -5,7 +5,7 @@ use std::sync::Arc;
 use anoma_pa_solana_client::external_call::SolanaExternalCall;
 use anoma_pa_solana_client::forwarders::{CallAccountsFuture, Forwarder};
 use anoma_pa_solana_client::settlement::CallAccounts;
-use anomapay_spl_token_forwarder_client::submitter::SplTokenForwarderCalls;
+use anomapay_spl_token_forwarder_bindings::submitter::SplTokenForwarderCalls;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 
 /// A submitter passing the forwarder what `rewrite` makes of the accounts and
