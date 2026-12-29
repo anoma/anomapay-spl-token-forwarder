@@ -403,10 +403,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "anoma-pa-solana-client"
-version = "0.16.0"
+name = "anoma-pa-solana-bindings"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9a5766c267b8e398bb373584110fc6159e09d49cb15e083135c07f3ad6af14bc"
+checksum = "4743ff1eeebcb369af6fd4217d0c4fb6980c503ee1bad6740a3633e242860071"
 dependencies = [
  "anchor-lang",
  "anoma-rm-risc0",
@@ -434,9 +434,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-rm-core"
-version = "2.0.0"
+version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac55c1b20e55b1163c29f21594f480942762150642db5108d2f0b7537683cbf5"
+checksum = "e405ff7defb1ddca1031338707935ae179bfa303c08c4d485cfa41c51ce966aa"
 dependencies = [
  "bincode",
  "borsh",
@@ -449,9 +449,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-rm-risc0"
-version = "2.0.0"
+version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d2b30ad12c15dcb29ad1b74d0f7944e59b3a5e856cb4711f78f3ef0accd9f29"
+checksum = "77ac8d29f716c2d0979a0e5adf188f87868088678c6854b742a104630876f083"
 dependencies = [
  "alloy-primitives",
  "alloy-sol-types",
@@ -472,9 +472,9 @@ dependencies = [
 
 [[package]]
 name = "anoma-rm-solana"
-version = "2.0.0"
+version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "207bb215f56089d74ae088ba795749db6b3f5f40ff275f09fb0d83678053e1ab"
+checksum = "52dd80504cab21bd87106bb671be3a230c4fac97be09a2f3eeecc1b2f8eeff58"
 dependencies = [
  "anoma-rm-core",
  "borsh",
@@ -487,10 +487,10 @@ dependencies = [
 
 [[package]]
 name = "anomapay-spl-token-forwarder-bindings"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "anchor-lang",
- "anoma-pa-solana-client",
+ "anoma-pa-solana-bindings",
  "base64 0.22.1",
  "serde_json",
  "sha2 0.10.9",
@@ -2930,8 +2930,8 @@ dependencies = [
 
 [[package]]
 name = "protocol-adapter"
-version = "2.0.0-rc.17"
-source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.17#b03be2be206c437e34b3464d42781ead9f6307f6"
+version = "2.0.0-rc.18"
+source = "git+https://github.com/anoma/solana-protocol-adapter?tag=contracts%2Fv2.0.0-rc.18#17aa590ecbaf0ada11aa754f0d20e27b95f0db7e"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
@@ -2943,6 +2943,7 @@ dependencies = [
  "hex-literal 1.1.0",
  "serde",
  "sha2-const-stable",
+ "solana-instructions-sysvar 3.0.1",
  "solana-secp256k1",
  "solana-secp256k1-recover",
  "solana-sha256-hasher",
@@ -3295,9 +3296,9 @@ dependencies = [
 
 [[package]]
 name = "risc0-circuit-keccak"
-version = "4.1.0"
+version = "4.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b7eacd7699646e47b0f4563304feb13ac5e4ea7ba9e48cf5f950328ded10035"
+checksum = "a440e2f46c4aaa8cc88257854548e575651a698aa0a6483d608973478ab90d3e"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -3311,9 +3312,9 @@ dependencies = [
 
 [[package]]
 name = "risc0-circuit-recursion"
-version = "4.1.0"
+version = "4.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7669f85fd71e871d4de56bdd5964e951132b4e0be39846982fd8517ee66678a9"
+checksum = "251c24206d03ed241cf81c07e270801af13b36451342fbd8d18bd33ca3481f15"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -3325,9 +3326,9 @@ dependencies = [
 
 [[package]]
 name = "risc0-circuit-rv32im"
-version = "4.1.0"
+version = "4.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22ba1052a54888200a31d104e1c560ef6d95965ab8eb801cfa3a3e534b90dca7"
+checksum = "d0050eb6efd3ddb4ddbfbc115e791d9aa22490a4182198a269992e80a651ecd4"
 dependencies = [
  "anyhow",
  "bit-vec",
@@ -3353,9 +3354,9 @@ dependencies = [
 
 [[package]]
 name = "risc0-groth16"
-version = "3.0.6"
+version = "3.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "386b24397b788d034a4c77d8be2f53eb897e663848437ed13e23c43b8a3c8370"
+checksum = "b1086fd13cb9721108f2063f07d8e05dc1db5be927acf7958edf4f117d4f8e34"
 dependencies = [
  "anyhow",
  "ark-bn254",
@@ -3410,9 +3411,9 @@ dependencies = [
 
 [[package]]
 name = "risc0-zkvm"
-version = "3.1.0"
+version = "3.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e204f853cb4e40174b1c1fb697cbc79fbd443595311e2d68c33a6a7be7ba6351"
+checksum = "4be6cce26f6f4b2513dcfb3a682a56d2104fc184e161ba56680dce11476facb9"
 dependencies = [
  "anyhow",
  "borsh",
@@ -5438,7 +5439,7 @@ dependencies = [
 
 [[package]]
 name = "spl-token-forwarder"
-version = "2.0.0-rc.16"
+version = "2.0.0-rc.17"
 dependencies = [
  "anchor-lang",
  "anoma-rm-core",
