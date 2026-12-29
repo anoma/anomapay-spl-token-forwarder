@@ -4,7 +4,7 @@ This file records what was deployed on devnet, by whom, and when. The live state
 
 The record of the adapter and the record of the settlement lookup table are in the [docs/DEVNET_DEPLOYMENT.md](https://github.com/anoma/solana-protocol-adapter/blob/main/solana-pa-prototype/docs/DEVNET_DEPLOYMENT.md) of the adapter repository. Until 2026-10-04, the forwarder was in the adapter repository. The operations below from before that date ran from there, as `dev.sh <command> stf` and `dev.sh forwarder <command>`.
 
-**Record last verified:** 2026-12-14
+**Record last verified:** 2026-12-29
 
 ## Deployment of 2026-10-31
 
@@ -16,6 +16,18 @@ The operator wallet `5S8LtbDPtQE7GtWWMBFY78gmiYp2LqS5BsoFDxKjoHr9` deployed it o
 |---|---|---|
 | SPL Token Forwarder | `34kd782wMwzkdwGFS5jfGGdTAz8zbaxVczQHs3E8oKF4` | deployed 2026-10-31, slot 517245444, from `9e81431` (spl-token-forwarder 2.0.0-rc.11; the deterministic build, executable hash `15ff41aa639cb02fc2596829998f3c0ca8103e31ed097aee82a69dc2a5fcc98d`, which the deployed program matches; `STF_LOGIC_REF=… STF_OWNER=… dev.sh deploy --prebuilt`, `5MyieDjCvgmtjRyLkjujH8pHo4T5vhtTC8SGe81DAPvJhCb8kHHpPGWMq5sgz4Sv4KsErBkhGsh2BWULcK2SCnuC`), which wrote the production IDL to the canonical Program Metadata account `6PkLX6BmNmX35XeMYEW8Lxy9s5FMwHBA3MRvXkDL3cTu` and initialized the config. ProgramData `8RDK7t1dBPn6FgNdJBE4QQirfLvu4mckMatpDXCdeRZb`. Config `BzdBdem7wmsAoPWTASfYKT99mp3oXeYSUKW2AhfYcmar` (version 7) pins the adapter `2gH5DnTwDLLFk3oYxnbrceSFdTMtvaxQz29x5W8Etmpx`, recorded in the adapter repository's record, and the logic ref `c17a7ca5a0ec39b80d6efd7c1c8b810c3d9fb722ab32fbbc36f9eb683bce0b5b` (anoma/anomapay-solana-resource `v2.0.0-rc.12`); escrow authority `A3srA2cw6o11TCSyMpBbnpLVnu6RLe6eGZEFz3d2m8h1`, event authority `2LWJSMdT7QLhmcd1edp9tiQPq5cDhrEU7t3hEBGSToNd` |
 
+- **2.0.0-rc.17 release 2026-12-29:**
+  - The adapter was paused, upgraded to `contracts/v2.0.0-rc.18` and migrated to state schema 6 (see the record of the adapter repository).
+  - The owner upgraded the forwarder in place through its own `upgrade` to `contracts/v2.0.0-rc.17` `026a83b` (spl-token-forwarder 2.0.0-rc.17 on adapter rc.18). This was the deterministic build, with the executable hash `879ebb7c29d692cecff75ecd35be655641961996ba0bce2fc66a16777a5d1a32`. The deployed program and the committed test program match this hash. The commands were `dev.sh verify-build`, then `dev.sh upgrade --prebuilt` (slot 538511596, `LGdjFrFiukXZLxzYNnCN8SzBsA7jqqRzDrnGoVVL5EPfA1Fxr4xcbc1YWR7f6TieQ4J6MEL7vf5GsUHvG61NURV`). The program data shrank to 331,712 bytes of code.
+  - `PRODUCTION_CONFIG_VERSION` stayed 11, so no `reinitialize` ran. The config kept the logic ref `f15baae9…`.
+  - The adapter was unpaused.
+  - The e2e cases then passed on a fork of the devnet state, with proofs from the workers queue (`E2E_RUNTIME=devnet E2E_PROVER=queue`). The cases were:
+    - the forwarder call order,
+    - two wraps in one transaction,
+    - wraps then unwraps,
+    - wraps, a transfer between shielded owners and unwraps,
+    - the emergency migration.
+  - On devnet itself, a wrap, a transfer between shielded owners and an unwrap settled through the adapter. The workers queue proved them (`E2E_RUNTIME=cluster E2E_PROVER=queue`, `e2e_test_wraps_transfers_then_unwraps`), and the operator wallet paid. The adapter verified them under selector `0x2f34b762`. The wrap is in slot 538513007 (`3UEqDz42McZmoWjqvzx3wskkqTW4LDgG1iTu8aPiRtaZmZRvSRrSBSkXSGti3RkRAMQ3o3WWhyPiJ43rfcu9zWi1`). The transfer is in slot 538513092 (`fKH3MB3gynj8Xiqs52ykrnYHMtwoEuzVwN4QZVkgF6bSZhL1FDDTSN5XKPEnzrPBjDq1XcmguMkKMdg89nk9D8y`). The unwrap is in slot 538513177 (`3DomPmautuf3copNhjr9NTwkuWDtozSnpjefXwdJARGMK3JDEixN4N8ALj2UYYEPBqrDxxvrgZoHvs8X1xJ5gn5P`).
 - **rc.17 release 2026-12-14:**
   - The adapter was paused and upgraded to `contracts/v2.0.0-rc.17` (see the record of the adapter repository).
   - The owner upgraded the forwarder in place through its own `upgrade` to `bindings/v0.15.0` `ca4657e` (spl-token-forwarder 2.0.0-rc.16 on adapter rc.17, `PRODUCTION_CONFIG_VERSION` 11). This was the deterministic build, with the executable hash `a270ba71e08917f24706312472d221ec77c0a3cec6c35e9faef4454e2308a747`. The commands were `dev.sh verify-build`, then `dev.sh upgrade --prebuilt` (slot 532879693, `2mNDk8FMoPThdo6Qh424v93nPBT1mqP6zZ6w2yeYrstc3Ycf5gtge2GDWx4v9ySnQSzzQbkwR45LHFHiVhGZHchk`).
