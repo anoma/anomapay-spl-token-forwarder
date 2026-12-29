@@ -89,7 +89,11 @@ pub fn verify_ed25519_instruction(
     expected_pubkey: &[u8; 32],
     expected_message: &[u8],
 ) -> Result<()> {
-    require_keys_eq!(*ix_sysvar.key, IX_SYSVAR_ID, ErrorCode::InvalidInput);
+    require_keys_eq!(
+        *ix_sysvar.key,
+        IX_SYSVAR_ID,
+        anchor_lang::error::ErrorCode::AccountSysvarMismatch
+    );
 
     let ix = load_instruction_at_checked(ix_index as usize, ix_sysvar)
         .map_err(|_| ErrorCode::Ed25519InstructionNotFound)?;

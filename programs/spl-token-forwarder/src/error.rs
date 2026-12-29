@@ -11,13 +11,11 @@ macro_rules! error_codes {
     ($($build:tt)*) => {
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Invalid input data")]
-    InvalidInput,
-
-    /// The EVM forwarder's `InvalidInputLength`: a wrap or unwrap operand of
-    /// the wrong length.
+    /// The EVM forwarder's `InvalidInputLength`: an empty input, or a wrap or
+    /// unwrap operand of the wrong length. Numbered 1 because an error before
+    /// it was removed, and every other error keeps its code.
     #[msg("Invalid input length")]
-    InvalidInputLength,
+    InvalidInputLength = 1,
 
     #[msg("Invalid token account data - too short or malformed")]
     InvalidTokenAccountData,
@@ -47,11 +45,14 @@ pub enum ErrorCode {
     #[msg("The calling resource's logic ref is not this forwarder's")]
     LogicRefMismatch,
 
+    /// Permit2's `SignatureExpired`: the wrap authorization's deadline has
+    /// passed.
     #[msg("Signature deadline has expired")]
-    DeadlineExpired,
+    SignatureExpired,
 
+    /// Permit2's `InvalidNonce`: the wrap authorization's nonce is used.
     #[msg("Nonce has already been used (replay attack prevented)")]
-    NonceAlreadyUsed,
+    InvalidNonce,
 
     #[msg("Ed25519 instruction not found at specified index")]
     Ed25519InstructionNotFound,

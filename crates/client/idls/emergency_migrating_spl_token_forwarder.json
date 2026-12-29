@@ -945,11 +945,6 @@
   ],
   "errors": [
     {
-      "code": 6000,
-      "name": "InvalidInput",
-      "msg": "Invalid input data"
-    },
-    {
       "code": 6001,
       "name": "InvalidInputLength",
       "msg": "Invalid input length"
@@ -996,12 +991,12 @@
     },
     {
       "code": 6010,
-      "name": "DeadlineExpired",
+      "name": "SignatureExpired",
       "msg": "Signature deadline has expired"
     },
     {
       "code": 6011,
-      "name": "NonceAlreadyUsed",
+      "name": "InvalidNonce",
       "msg": "Nonce has already been used (replay attack prevented)"
     },
     {

@@ -329,7 +329,7 @@ pub mod spl_token_forwarder {
         );
         require!(logic_ref == config.logic_ref, ErrorCode::LogicRefMismatch);
 
-        let (op, operand) = input.split_first().ok_or(ErrorCode::InvalidInput)?;
+        let (op, operand) = input.split_first().ok_or(ErrorCode::InvalidInputLength)?;
         match *op {
             OP_WRAP => execute_wrap(&ctx, operand)?,
             OP_UNWRAP => execute_unwrap(&ctx, operand)?,
@@ -549,7 +549,7 @@ fn execute_wrap<'info>(ctx: &Context<'info, ForwardCall<'info>>, input: &[u8]) -
             now,
             wrap.deadline
         );
-        return Err(ErrorCode::DeadlineExpired.into());
+        return Err(ErrorCode::SignatureExpired.into());
     }
 
     let [user_ata, escrow_ata, escrow_authority, nonce_bitmap_pda, token_program, ..] =
@@ -581,7 +581,7 @@ fn execute_wrap<'info>(ctx: &Context<'info, ForwardCall<'info>>, input: &[u8]) -
     );
     if nonce_bitmap.is_used(bit_position) {
         msg!("Nonce {} already used for user {}", wrap.nonce, wrap.user);
-        return Err(ErrorCode::NonceAlreadyUsed.into());
+        return Err(ErrorCode::InvalidNonce.into());
     }
 
     // Both accounts are bound to the input's mint: the source to the signing
