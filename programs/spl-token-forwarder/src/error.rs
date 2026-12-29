@@ -66,8 +66,9 @@ pub enum ErrorCode {
     #[msg("Ed25519 message mismatch")]
     Ed25519MessageMismatch,
 
-    /// The EVM forwarder's `ZeroProtocolAdapterNotAllowed`. Numbered 18
-    /// because the errors before it were removed.
+    /// The EVM forwarder's `ZeroProtocolAdapterNotAllowed`. Numbered 18:
+    /// 16 is unused, and 17 is the emergency-migrating build's
+    /// `InvalidPaState`.
     #[msg("Zero protocol adapter not allowed")]
     ZeroProtocolAdapterNotAllowed = 18,
 

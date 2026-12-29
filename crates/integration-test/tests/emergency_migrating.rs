@@ -1176,6 +1176,31 @@ async fn a_migration_refuses_an_entry_without_its_record() -> anyhow::Result<()>
     )
 }
 
+// The submitter passes the adapter's state: a copy at another address is
+// refused.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_migration_refuses_another_account_as_the_adapters_state() -> anyhow::Result<()> {
+    let mut incident = after_an_incident().await?;
+    let entry = incident.entry()?;
+    let tx = incident.prove_migration(vec![entry], 1).await?;
+    let state = derive_pa_state_pda(&incident.env.protocol_adapter.program).0;
+    let copy = Pubkey::new_unique();
+    write_adapter_state(&incident.env, copy, |_| ()).await?;
+    incident
+        .local
+        .forwarder
+        .rewrite(&mut incident.env, move |accounts| {
+            accounts.segments[0]
+                .iter_mut()
+                .find(|account| account.pubkey == state)
+                .expect("a migration reads the adapter's state")
+                .pubkey = copy;
+        });
+    expect_integration_panic(Needle::Static("Error Code: InvalidPaState."))(
+        execute_tx(&mut incident.env, tx).await,
+    )
+}
+
 // The adapter's marker of a nullifier must be at its address: any other
 // account would read as an unconsumed resource.
 #[tokio::test(flavor = "multi_thread")]

@@ -119,6 +119,6 @@ A circuit version of the transfer resource can have a flaw that lets false proof
 
 ## Retiring the forwarder
 
-The forwarder has no instruction that closes its accounts, as the EVM forwarder has none. A paused adapter makes no calls to the forwarder, so to retire a forwarder, pause its adapter. The escrow keeps its tokens, and the accounts keep their rent.
+The forwarder has no instruction that closes its accounts, as the EVM forwarder has none. A paused adapter makes no calls to the forwarder, so to retire a forwarder, pause its adapter. The pause stops every settlement of the adapter, so the holders of wrapped tokens must unwrap them first. The escrow keeps its tokens, and the accounts keep their rent.
 
 To move the tokens or to recover the rent, the owner must upgrade the forwarder to a build that does so. After `renounce_ownership`, nobody can do this.
