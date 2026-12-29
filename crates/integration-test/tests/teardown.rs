@@ -8,8 +8,8 @@ use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
 use anoma_pa_testkit::environment::{ProtocolAdapter as _, Refusal};
 use anoma_pa_testkit::execute_tx;
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::accounts::NonceBitmap;
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::accounts::NonceBitmap;
+use anomapay_spl_token_forwarder_bindings::{
     forwarder::{
         close_config_ix, close_escrow_ix, close_nonce_bitmaps_batch_ix, init_nonce_bitmap_ix,
     },

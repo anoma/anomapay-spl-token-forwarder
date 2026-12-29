@@ -7,9 +7,11 @@ use anchor_lang::{InstructionData, ToAccountMetas};
 use anoma_pa_solana_client::pda::derive_event_authority_pda;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::client::{accounts, args};
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constants::CONFIG_VERSION;
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::client::{
+    accounts, args,
+};
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::constants::CONFIG_VERSION;
+use anomapay_spl_token_forwarder_bindings::{
     forwarder::reinitialize_ix, input::encode_unwrap_forwarder_input,
     pda::derive_forwarder_config_pda,
 };

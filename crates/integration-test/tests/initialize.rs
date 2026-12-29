@@ -5,11 +5,11 @@ use anoma_pa_solana_client::pda::{derive_program_data_address, derive_upgrade_au
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::executed::Executed;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constants::CONFIG_VERSION;
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::events::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::constants::CONFIG_VERSION;
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::events::{
     Initialized, OwnershipTransferred,
 };
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::{
     forwarder::initialize_ix, pda::derive_forwarder_config_pda,
 };
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;

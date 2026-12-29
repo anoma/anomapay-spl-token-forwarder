@@ -91,8 +91,8 @@ jobs:
       # Packages the client crate as crates.io would take it and builds it
       # from the packaged files alone: a git dependency, or a file the build
       # reads that the package lacks, fails here rather than at release.
-      - name: cargo publish --dry-run -p anomapay-spl-token-forwarder-client
-        run: cargo publish --dry-run -p anomapay-spl-token-forwarder-client
+      - name: cargo publish --dry-run -p anomapay-spl-token-forwarder-bindings
+        run: cargo publish --dry-run -p anomapay-spl-token-forwarder-bindings
 
   anchor-build:
     name: Anchor Build

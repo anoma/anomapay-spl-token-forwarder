@@ -3,8 +3,8 @@
 //! installs the scripts' dependencies and builds the types they import.
 
 use anoma_pa_solana_client::pda::derive_upgrade_authority_pda;
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constants::CONFIG_VERSION;
-use anomapay_spl_token_forwarder_client::pda::derive_forwarder_escrow_authority;
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::constants::CONFIG_VERSION;
+use anomapay_spl_token_forwarder_bindings::pda::derive_forwarder_escrow_authority;
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
 use anomapay_spl_token_forwarder_integration_test::scripts::{hex, run_reader, run_script};
 use anomapay_spl_token_forwarder_integration_test::setup::{

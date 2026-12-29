@@ -54,7 +54,7 @@ The deployment record of the client, `crates/client/deployments.json`, names the
 After a first deployment, write its slot into its entry. Then check the recorded programs and their reads with the Helius endpoint:
 
 ```sh
-HELIUS_DEVNET_URL=<the Helius devnet endpoint> ./scripts/dev.sh run cargo test -p anomapay-spl-token-forwarder-client --all-features --test deployed -- --ignored
+HELIUS_DEVNET_URL=<the Helius devnet endpoint> ./scripts/dev.sh run cargo test -p anomapay-spl-token-forwarder-bindings --all-features --test deployed -- --ignored
 HELIUS_DEVNET_URL=<the Helius devnet endpoint> ./scripts/dev.sh run npm --prefix ts run test:deployed
 ```
 

@@ -1,10 +1,10 @@
 //! The recorded programs on their clusters. Run with `--ignored` at each
 //! deployment and upgrade, with the Helius endpoint of each recorded cluster.
 
-use anomapay_spl_token_forwarder_client::addresses::{
+use anomapay_spl_token_forwarder_bindings::addresses::{
     spl_token_forwarder_deployments_map, Environment,
 };
-use anomapay_spl_token_forwarder_client::contract::spl_token_forwarder;
+use anomapay_spl_token_forwarder_bindings::contract::spl_token_forwarder;
 use solana_cluster_type::ClusterType;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 

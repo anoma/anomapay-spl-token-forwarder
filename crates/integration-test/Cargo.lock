@@ -1576,20 +1576,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "anomapay-spl-token-forwarder-client"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c5b7ae988a6848e6a1ddfb873bbd7566e7789685b4d3823dc5f2f60d6227e032"
-dependencies = [
- "anchor-lang",
- "anoma-pa-solana-client 0.15.0",
- "base64 0.22.1",
- "serde_json",
- "sha2 0.10.9",
-]
-
-[[package]]
-name = "anomapay-spl-token-forwarder-client"
+name = "anomapay-spl-token-forwarder-bindings"
 version = "0.15.0"
 dependencies = [
  "anchor-lang",
@@ -1615,6 +1602,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "anomapay-spl-token-forwarder-client"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c5b7ae988a6848e6a1ddfb873bbd7566e7789685b4d3823dc5f2f60d6227e032"
+dependencies = [
+ "anchor-lang",
+ "anoma-pa-solana-client 0.15.0",
+ "base64 0.22.1",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "anomapay-spl-token-forwarder-integration-test"
 version = "0.1.0"
 dependencies = [
@@ -1624,7 +1624,7 @@ dependencies = [
  "anoma-pa-testkit",
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
- "anomapay-spl-token-forwarder-client 0.15.0",
+ "anomapay-spl-token-forwarder-bindings",
  "anyhow",
  "base64 0.22.1",
  "bincode",
@@ -14630,7 +14630,7 @@ source = "git+https://github.com/anoma/anomapay-solana-resource?tag=v2.0.0-rc.16
 dependencies = [
  "anoma-rm-risc0",
  "anoma-rm-risc0-gadgets",
- "anomapay-spl-token-forwarder-client 0.14.0",
+ "anomapay-spl-token-forwarder-client",
  "hex-literal",
  "k256",
  "serde",

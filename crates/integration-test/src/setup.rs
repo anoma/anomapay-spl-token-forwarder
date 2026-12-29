@@ -17,15 +17,15 @@ use anoma_pa_testkit::environment::Prover;
 use anoma_pa_testkit::transaction::Transaction;
 use anoma_pa_testkit::{execute_tx, prove_actions};
 use anoma_rm_risc0::resource::Resource;
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::accounts::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::accounts::{
     Config, NonceBitmap,
 };
 #[cfg(feature = "e2e")]
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::client::args::InitNonceBitmap;
-use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constants::{
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::client::args::InitNonceBitmap;
+use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::constants::{
     CONFIG_VERSION, NONCES_PER_WORD,
 };
-use anomapay_spl_token_forwarder_client::{
+use anomapay_spl_token_forwarder_bindings::{
     forwarder::{initialize_ix, upgrade_ixs},
     pda::{derive_forwarder_config_pda, derive_forwarder_escrow_authority},
 };
@@ -45,7 +45,7 @@ use crate::fixtures::{self, ShieldedOwner, WrapTerms};
 use crate::generated::spl_token_forwarder_dev::client as dev;
 use crate::logic::Logic;
 use crate::submitter::Rewritten;
-use anomapay_spl_token_forwarder_client::submitter::SplTokenForwarderCalls;
+use anomapay_spl_token_forwarder_bindings::submitter::SplTokenForwarderCalls;
 
 /// The forwarder builds the local tests load: the deterministic builds at
 /// the local addresses (`dev.sh test-program`), production and development.

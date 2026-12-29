@@ -4,7 +4,7 @@
 
 use anchor_lang::prelude::Pubkey;
 use anchor_lang::{AccountDeserialize, AccountSerialize, AnchorDeserialize};
-use anomapay_spl_token_forwarder_client as client;
+use anomapay_spl_token_forwarder_bindings as client;
 use client::generated::emergency_migrating_spl_token_forwarder as generated;
 use spl_token_forwarder::emergency_migrating::{
     MigrateInput, MigrationRecord, VulnerableLogicRefs, MIGRATION_RECORD_SEED, OP_MIGRATE,

@@ -5,7 +5,7 @@
 //! output for the same input; any divergence is a wire incompatibility with
 //! the forwarder.
 
-use anomapay_spl_token_forwarder_client::wrap_message::WrapMessage;
+use anomapay_spl_token_forwarder_bindings::wrap_message::WrapMessage;
 use serde_json::Value;
 
 fn fixture() -> Value {

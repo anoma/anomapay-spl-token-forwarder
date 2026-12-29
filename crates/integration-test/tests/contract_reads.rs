@@ -1,4 +1,4 @@
-//! The client's forwarder instance (`anomapay_spl_token_forwarder_client::
+//! The client's forwarder instance (`anomapay_spl_token_forwarder_bindings::
 //! contract`), the EVM bindings of the ERC20 forwarder on Solana, against a
 //! deployed forwarder: each read answers what the test set up, and a
 //! forwarder never initialized has no config to answer from. The
@@ -6,8 +6,8 @@
 //! after its incident.
 
 use anoma_pa_solana_client::contract;
-use anomapay_spl_token_forwarder_client::contract::SplTokenForwarderInstance;
-use anomapay_spl_token_forwarder_client::pda::derive_forwarder_config_pda;
+use anomapay_spl_token_forwarder_bindings::contract::SplTokenForwarderInstance;
+use anomapay_spl_token_forwarder_bindings::pda::derive_forwarder_config_pda;
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
 use anomapay_spl_token_forwarder_integration_test::setup::{self, Build};
 use solana_keypair::Keypair;
