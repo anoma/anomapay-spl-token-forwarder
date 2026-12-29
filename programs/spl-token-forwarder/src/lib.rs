@@ -349,8 +349,7 @@ fn require_token_account(token_account: &AccountInfo, mint: &Pubkey, owner: &Pub
     let data = token_account.try_borrow_data()?;
     // None where the data ends before the field.
     let field = |offset: usize| -> Option<Pubkey> {
-        let (bytes, _) = data.get(offset..)?.split_first_chunk::<32>()?;
-        Some(Pubkey::new_from_array(*bytes))
+        Some(Pubkey::new_from_array(*data.get(offset..)?.first_chunk()?))
     };
     let actual_mint = field(TOKEN_ACCOUNT_MINT_OFFSET);
     if actual_mint != Some(*mint) {
@@ -378,7 +377,6 @@ fn require_token_account(token_account: &AccountInfo, mint: &Pubkey, owner: &Pub
 fn spl_transfer_ix(
     source: &Pubkey,
     destination: &Pubkey,
-    authority: &Pubkey,
     amount: u64,
 ) -> anchor_lang::solana_program::instruction::Instruction {
     let mut data = [0u8; 9];
@@ -390,7 +388,7 @@ fn spl_transfer_ix(
         accounts: vec![
             AccountMeta::new(*source, false),
             AccountMeta::new(*destination, false),
-            AccountMeta::new_readonly(*authority, true),
+            AccountMeta::new_readonly(ESCROW_AUTHORITY, true),
         ],
         data: data.to_vec(),
     }
@@ -411,7 +409,7 @@ fn transfer_signed_by_escrow<'info>(
     token_program: &AccountInfo<'info>,
     amount: u64,
 ) -> Result<()> {
-    let transfer_ix = spl_transfer_ix(source.key, destination.key, &ESCROW_AUTHORITY, amount);
+    let transfer_ix = spl_transfer_ix(source.key, destination.key, amount);
     invoke_signed(
         &transfer_ix,
         &[
