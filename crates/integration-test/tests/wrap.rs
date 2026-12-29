@@ -501,7 +501,7 @@ async fn refuses_a_wrap_that_replays_a_used_nonce() -> anyhow::Result<()> {
         forwarder,
         tx,
         |_| {},
-        "Error Code: NonceAlreadyUsed.",
+        "Error Code: InvalidNonce.",
         &unmoved,
     )
     .await
