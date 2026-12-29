@@ -1,7 +1,7 @@
 //! Initializing the forwarder: who may, the zero values it refuses, and what
 //! it stores and announces.
 
-use anoma_pa_solana_client::{derive_program_data_address, derive_upgrade_authority_pda};
+use anoma_pa_solana_client::pda::{derive_program_data_address, derive_upgrade_authority_pda};
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::executed::Executed;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
@@ -9,7 +9,9 @@ use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constan
 use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::events::{
     Initialized, OwnershipTransferred,
 };
-use anomapay_spl_token_forwarder_client::{derive_forwarder_config_pda, initialize_ix};
+use anomapay_spl_token_forwarder_client::{
+    forwarder::initialize_ix, pda::derive_forwarder_config_pda,
+};
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
 use anomapay_spl_token_forwarder_integration_test::setup::{
     self, Build, config, discriminator, event_order, expected_config, give_sol, same,

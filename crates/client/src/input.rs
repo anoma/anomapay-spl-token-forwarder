@@ -108,7 +108,7 @@ pub struct WrapInput {
     /// and the program checks that instruction's key and message. The field
     /// exists so that the proven transaction carries the signature, as the
     /// EVM forwarder's wrap input carries its Permit2 signature: a submitter
-    /// reads it from here ([`settlement_calls`](crate::settlement_calls)) to
+    /// reads it from here ([`settlement_calls`](crate::settlement::settlement_calls)) to
     /// build that ed25519 instruction, and needs nothing but the transaction.
     /// Do not remove it as unused.
     pub signature: [u8; 64],

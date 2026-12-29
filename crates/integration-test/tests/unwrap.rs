@@ -10,7 +10,8 @@ use anoma_rm_risc0::resource::Resource;
 use anoma_rm_risc0::utils::bytes_to_words;
 use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::events::Unwrapped;
 use anomapay_spl_token_forwarder_client::{
-    FORWARDER_UNWRAP_NUM_ACCOUNTS, derive_forwarder_escrow_authority, encode_unwrap_forwarder_input,
+    constants::FORWARDER_UNWRAP_NUM_ACCOUNTS, input::encode_unwrap_forwarder_input,
+    pda::derive_forwarder_escrow_authority,
 };
 use anomapay_spl_token_forwarder_integration_test::fixtures::ShieldedOwner;
 use anomapay_spl_token_forwarder_integration_test::refusal::{balances, refuses};

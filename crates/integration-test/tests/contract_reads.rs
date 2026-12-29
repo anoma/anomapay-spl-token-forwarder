@@ -7,7 +7,7 @@
 
 use anoma_pa_solana_client::contract;
 use anomapay_spl_token_forwarder_client::contract::SplTokenForwarderInstance;
-use anomapay_spl_token_forwarder_client::derive_forwarder_config_pda;
+use anomapay_spl_token_forwarder_client::pda::derive_forwarder_config_pda;
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
 use anomapay_spl_token_forwarder_integration_test::setup::{self, Build};
 use solana_keypair::Keypair;
