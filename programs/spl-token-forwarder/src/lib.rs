@@ -77,12 +77,10 @@ pub const OP_WRAP: u8 = 0;
 pub const OP_UNWRAP: u8 = 1;
 
 const SPL_TRANSFER_OPCODE: u8 = 3;
-const SPL_CLOSE_ACCOUNT_OPCODE: u8 = 9;
 const SPL_TOKEN_PROGRAM_ID: Pubkey = pubkey!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 /// SPL token account layout: mint(32), owner(32), amount(8), ...
 const TOKEN_ACCOUNT_MINT_OFFSET: usize = 0;
 const TOKEN_ACCOUNT_OWNER_OFFSET: usize = 32;
-const TOKEN_ACCOUNT_AMOUNT_OFFSET: usize = 64;
 
 #[program]
 pub mod spl_token_forwarder {
@@ -340,81 +338,6 @@ pub mod spl_token_forwarder {
 
         Ok(Vec::new())
     }
-
-    /// Drain a mint's escrow to the recipient and close the escrow token
-    /// account; its rent goes to the owner, who signs. Requires the adapter
-    /// to be paused.
-    ///
-    /// The closing instructions recover the rent of the forwarder's
-    /// accounts, which EVM storage does not hold: they have no EVM
-    /// counterpart. The owner holds them because the owner can already
-    /// replace the program's code (`upgrade`), as the EVM forwarder's owner
-    /// can replace its implementation; the paused adapter keeps them from
-    /// running under live settlements.
-    pub fn close_escrow(ctx: Context<CloseEscrow>) -> Result<()> {
-        require_paused_adapter(&ctx.accounts.config, &ctx.accounts.pa_state)?;
-        let token_mint_key = ctx.accounts.token_mint.key();
-        require_token_account(
-            &ctx.accounts.escrow_ata,
-            &token_mint_key,
-            ctx.accounts.escrow_authority.key,
-        )?;
-        let balance = token_account_amount(&ctx.accounts.escrow_ata)?;
-        if balance > 0 {
-            transfer_signed_by_escrow(
-                &ctx.accounts.escrow_ata,
-                &ctx.accounts.recipient_ata,
-                &ctx.accounts.escrow_authority,
-                &ctx.accounts.token_program,
-                balance,
-            )?;
-        }
-
-        let close_ix = spl_close_account_ix(
-            ctx.accounts.escrow_ata.key,
-            ctx.accounts.authority.key,
-            ctx.accounts.escrow_authority.key,
-        );
-        invoke_signed(
-            &close_ix,
-            &[
-                ctx.accounts.escrow_ata.to_account_info(),
-                ctx.accounts.authority.to_account_info(),
-                ctx.accounts.escrow_authority.to_account_info(),
-            ],
-            &[ESCROW_SIGNER_SEEDS],
-        )?;
-        Ok(())
-    }
-
-    /// Close the config PDA; its rent goes to the owner, who signs. Call
-    /// last. Requires the adapter to be paused.
-    pub fn close_config(ctx: Context<CloseConfig>) -> Result<()> {
-        require_paused_adapter(&ctx.accounts.config, &ctx.accounts.pa_state)?;
-        Ok(())
-    }
-
-    /// Close the nonce bitmaps passed as remaining accounts; their rent goes
-    /// to the owner, who signs. Requires the adapter to be paused.
-    pub fn close_nonce_bitmaps_batch<'info>(
-        ctx: Context<'info, CloseNonceBitmaps<'info>>,
-    ) -> Result<()> {
-        require_paused_adapter(&ctx.accounts.config, &ctx.accounts.pa_state)?;
-        for bitmap in ctx.remaining_accounts {
-            Account::<NonceBitmap>::try_from(bitmap)
-                .map_err(|_| ErrorCode::InvalidNonceBitmapPda)?
-                .close(ctx.accounts.authority.to_account_info())?;
-        }
-        Ok(())
-    }
-}
-
-fn token_account_amount(token_account: &AccountInfo) -> Result<u64> {
-    let data = token_account.try_borrow_data()?;
-    let amount = data
-        .get(TOKEN_ACCOUNT_AMOUNT_OFFSET..TOKEN_ACCOUNT_AMOUNT_OFFSET + 8)
-        .ok_or(ErrorCode::InvalidTokenAccountData)?;
-    Ok(u64::from_le_bytes(amount.try_into().unwrap()))
 }
 
 /// Token accounts of a forwarded transfer are chosen by the submitter, not
@@ -455,15 +378,6 @@ fn require_token_account(token_account: &AccountInfo, mint: &Pubkey, owner: &Pub
     Ok(())
 }
 
-/// Every closing instruction requires the adapter to be paused.
-fn require_paused_adapter(config: &Config, pa_state: &AccountInfo) -> Result<()> {
-    require!(
-        read_pa_state(config, pa_state)?.paused,
-        ErrorCode::ProtocolAdapterNotPaused
-    );
-    Ok(())
-}
-
 fn spl_transfer_ix(
     source: &Pubkey,
     destination: &Pubkey,
@@ -485,29 +399,12 @@ fn spl_transfer_ix(
     }
 }
 
-fn spl_close_account_ix(
-    account: &Pubkey,
-    destination: &Pubkey,
-    authority: &Pubkey,
-) -> anchor_lang::solana_program::instruction::Instruction {
-    anchor_lang::solana_program::instruction::Instruction {
-        program_id: SPL_TOKEN_PROGRAM_ID,
-        accounts: vec![
-            AccountMeta::new(*account, false),
-            AccountMeta::new(*destination, false),
-            AccountMeta::new_readonly(*authority, true),
-        ],
-        data: vec![SPL_CLOSE_ACCOUNT_OPCODE],
-    }
-}
-
 /// Transfer `amount` from `source` to `destination` with the escrow
 /// authority as the signer: as the user's delegate on a wrap, as the escrow
-/// account's owner on an unwrap or a closing drain. The SPL Token program
-/// enforces the delegate approval, the balance and that both accounts hold
-/// the same mint, and its refusal halts the forwarder with the token
-/// program's error; the transferred amount is exact, so no before/after
-/// balance check is needed.
+/// account's owner on an unwrap. The SPL Token program enforces the delegate
+/// approval, the balance and that both accounts hold the same mint, and its
+/// refusal halts the forwarder with the token program's error; the
+/// transferred amount is exact, so no before/after balance check is needed.
 fn transfer_signed_by_escrow<'info>(
     source: &AccountInfo<'info>,
     destination: &AccountInfo<'info>,
@@ -858,71 +755,4 @@ pub struct ForwardCall<'info> {
     /// CHECK: Validated via address constraint
     #[account(address = solana_instructions_sysvar::ID)]
     pub ix_sysvar: UncheckedAccount<'info>,
-}
-
-#[derive(Accounts)]
-pub struct CloseEscrow<'info> {
-    /// The owner, who receives the closed escrow ATA's rent.
-    #[account(
-        mut,
-        constraint = authority.key() == config.owner @ ErrorCode::OwnableUnauthorizedAccount
-    )]
-    pub authority: Signer<'info>,
-
-    #[account(address = CONFIG_PDA)]
-    pub config: Account<'info, Config>,
-
-    /// CHECK: The handler requires it to hold the mint and belong to the escrow authority (require_token_account).
-    #[account(mut)]
-    pub escrow_ata: UncheckedAccount<'info>,
-
-    /// CHECK: The escrow authority, verified by address constraint; it signs the drain and the close.
-    #[account(address = ESCROW_AUTHORITY @ ErrorCode::InvalidEscrowAuthority)]
-    pub escrow_authority: UncheckedAccount<'info>,
-
-    /// CHECK: Passed to the SPL Token transfer CPI.
-    #[account(mut)]
-    pub recipient_ata: UncheckedAccount<'info>,
-
-    /// CHECK: The mint being drained; the handler requires escrow_ata to hold it.
-    pub token_mint: UncheckedAccount<'info>,
-
-    /// CHECK: Verified by address constraint.
-    #[account(address = SPL_TOKEN_PROGRAM_ID)]
-    pub token_program: UncheckedAccount<'info>,
-
-    /// CHECK: Checked by require_paused_adapter in the handler.
-    pub pa_state: UncheckedAccount<'info>,
-}
-
-#[derive(Accounts)]
-pub struct CloseConfig<'info> {
-    /// The owner, who receives the config's rent.
-    #[account(
-        mut,
-        constraint = authority.key() == config.owner @ ErrorCode::OwnableUnauthorizedAccount
-    )]
-    pub authority: Signer<'info>,
-
-    #[account(mut, address = CONFIG_PDA, close = authority)]
-    pub config: Account<'info, Config>,
-
-    /// CHECK: Checked by require_paused_adapter in the handler.
-    pub pa_state: UncheckedAccount<'info>,
-}
-
-#[derive(Accounts)]
-pub struct CloseNonceBitmaps<'info> {
-    /// The owner, who receives the closed bitmaps' rent.
-    #[account(
-        mut,
-        constraint = authority.key() == config.owner @ ErrorCode::OwnableUnauthorizedAccount
-    )]
-    pub authority: Signer<'info>,
-
-    #[account(address = CONFIG_PDA)]
-    pub config: Account<'info, Config>,
-
-    /// CHECK: Checked by require_paused_adapter in the handler.
-    pub pa_state: UncheckedAccount<'info>,
 }

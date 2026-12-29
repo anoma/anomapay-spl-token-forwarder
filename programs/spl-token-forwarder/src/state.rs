@@ -4,7 +4,6 @@
 use anchor_lang::prelude::*;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use protocol_adapter::state::{PAStateAccount, PA_STATE_SEED};
 
 /// Configuration account for the forwarder.
 ///
@@ -52,34 +51,6 @@ pub const CONFIG_VERSION: u64 = PRODUCTION_CONFIG_VERSION;
 #[cfg(feature = "emergency-migrating")]
 #[constant]
 pub const CONFIG_VERSION: u64 = PRODUCTION_CONFIG_VERSION + 1;
-
-/// The adapter's state, read from `pa_state` through the adapter's own
-/// account type: the account must be the state account of the adapter the
-/// config names.
-pub fn read_pa_state(config: &Config, pa_state: &AccountInfo) -> Result<PAStateAccount> {
-    let state = decode_pa_state(&pa_state.try_borrow_data()?)?;
-    // The adapter creates its state only at the canonical bump, which it
-    // stores: one address computation checks the account, no search.
-    let address =
-        Pubkey::create_program_address(&[PA_STATE_SEED, &[state.bump]], &config.protocol_adapter)
-            .map_err(|_| crate::ErrorCode::InvalidPaState)?;
-    require_keys_eq!(pa_state.key(), address, crate::ErrorCode::InvalidPaState);
-    Ok(state)
-}
-
-/// A PA state account's data, decoded through the adapter's own account
-/// type. Data that is not a PA state account in the layout the adapter this
-/// build pairs with writes (wrong discriminator, truncated, another schema
-/// version) is an error, never a state.
-fn decode_pa_state(data: &[u8]) -> Result<PAStateAccount> {
-    let state = PAStateAccount::try_deserialize(&mut &data[..])
-        .map_err(|_| crate::ErrorCode::InvalidPaState)?;
-    require!(
-        state.schema_version == protocol_adapter::state::SCHEMA_VERSION,
-        crate::ErrorCode::InvalidPaState
-    );
-    Ok(state)
-}
 
 #[constant]
 pub const CONFIG_SEED: &[u8] = b"config";

@@ -53,7 +53,6 @@ mod tests {
     fn the_forwarder_pdas_are_the_ones_its_idls_declare() {
         let helpers = [
             ("config", derive_forwarder_config_pda(&ID).0),
-            ("escrow_authority", derive_forwarder_escrow_authority(&ID).0),
             (
                 "vulnerable_logic_refs",
                 derive_vulnerable_logic_refs_pda(&ID).0,
@@ -83,7 +82,7 @@ mod tests {
         assert_eq!(
             checked,
             helpers.iter().map(|(name, _)| *name).collect(),
-            "every helper is checked against some IDL account"
+            "every helper listed is checked against some IDL account"
         );
     }
 }

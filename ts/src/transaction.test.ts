@@ -42,7 +42,7 @@ describe("compileLegacyTransaction", () => {
     const instructions = [
       await forwarder.initNonceBitmapIx(payer, key(2), 3n),
       await forwarder.transferOwnershipIx(key(4), key(5)),
-      await forwarder.closeNonceBitmapsBatchIx(key(10), key(6), [key(7), key(8)]),
+      await forwarder.initNonceBitmapIx(key(10), key(6), 7n),
     ];
     const ours = compileLegacyTransaction(payer, instructions, lifetime);
     const kits = compiledByKit(instructions);

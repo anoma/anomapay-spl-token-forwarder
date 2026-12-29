@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Idl } from "@anchor-lang/core";
 import { getSetComputeUnitLimitInstruction } from "@solana-program/compute-budget";
 import {
-  AccountRole,
   address,
   createSolanaRpc,
   generateKeyPairSigner,
@@ -141,9 +140,6 @@ async function sharedBuilders(
     ["renounce_ownership", await f.renounceOwnershipIx(key(1)), new Uint8Array()],
     ["upgrade", (await f.upgradeIxs(key(1), key(2), key(3)))[1], new Uint8Array()],
     ["version", f.versionIx(), new Uint8Array()],
-    ["close_escrow", await f.closeEscrowIx(key(1), key(2), key(3), key(4)), new Uint8Array()],
-    ["close_nonce_bitmaps_batch", await f.closeNonceBitmapsBatchIx(key(1), key(2), [key(5), key(6)]), new Uint8Array()],
-    ["close_config", await f.closeConfigIx(key(1), key(2)), new Uint8Array()],
   ];
 }
 
@@ -218,14 +214,6 @@ describe("the instances' builders", () => {
   it("put the upgrade's compute budget first", async () => {
     const [budget] = await new SplTokenForwarderInstance(program, rpc).upgradeIxs(key(1), key(2), key(3));
     expect(budget).toEqual(getSetComputeUnitLimitInstruction({ units: UPGRADE_COMPUTE_UNIT_LIMIT }));
-  });
-
-  it("put the bitmaps to close after the named accounts, writable", async () => {
-    const ix = await new SplTokenForwarderInstance(program, rpc).closeNonceBitmapsBatchIx(key(1), key(2), [key(5), key(6)]);
-    expect(ix.accounts!.slice(3)).toEqual([
-      { address: key(5), role: AccountRole.WRITABLE },
-      { address: key(6), role: AccountRole.WRITABLE },
-    ]);
   });
 
   // The coder sizes each encoding by its value: 40 refs encode to 1324 bytes.

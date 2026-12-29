@@ -206,35 +206,6 @@ impl<'a, B> Instance<'a, B> {
     pub fn version_ix(&self) -> Instruction {
         forwarder::version_ix(&self.address)
     }
-
-    /// `close_escrow` of `mint`'s escrow into `recipient_ata`, by the owner,
-    /// while the adapter whose state is `pa_state` is paused.
-    pub fn close_escrow_ix(
-        &self,
-        owner: &Pubkey,
-        pa_state: &Pubkey,
-        mint: &Pubkey,
-        recipient_ata: &Pubkey,
-    ) -> Instruction {
-        forwarder::close_escrow_ix(&self.address, owner, pa_state, mint, recipient_ata)
-    }
-
-    /// `close_nonce_bitmaps_batch` of `bitmaps`, by the owner, while the
-    /// adapter whose state is `pa_state` is paused.
-    pub fn close_nonce_bitmaps_batch_ix(
-        &self,
-        owner: &Pubkey,
-        pa_state: &Pubkey,
-        bitmaps: &[Pubkey],
-    ) -> Instruction {
-        forwarder::close_nonce_bitmaps_batch_ix(&self.address, owner, pa_state, bitmaps)
-    }
-
-    /// `close_config`, by the owner, while the adapter whose state is
-    /// `pa_state` is paused.
-    pub fn close_config_ix(&self, owner: &Pubkey, pa_state: &Pubkey) -> Instruction {
-        forwarder::close_config_ix(&self.address, owner, pa_state)
-    }
 }
 
 impl SplTokenForwarderInstance<'_> {
@@ -477,21 +448,6 @@ mod tests {
                 forwarder::upgrade_ixs(&p, &key(1), &key(2), &key(3))[1].clone(),
             ),
             ("version", instance.version_ix(), forwarder::version_ix(&p)),
-            (
-                "close_escrow",
-                instance.close_escrow_ix(&key(1), &key(2), &key(3), &key(4)),
-                forwarder::close_escrow_ix(&p, &key(1), &key(2), &key(3), &key(4)),
-            ),
-            (
-                "close_nonce_bitmaps_batch",
-                instance.close_nonce_bitmaps_batch_ix(&key(1), &key(2), &[key(5)]),
-                forwarder::close_nonce_bitmaps_batch_ix(&p, &key(1), &key(2), &[key(5)]),
-            ),
-            (
-                "close_config",
-                instance.close_config_ix(&key(1), &key(2)),
-                forwarder::close_config_ix(&p, &key(1), &key(2)),
-            ),
         ];
         let idl = crate::idl::idl();
         let mut names = BTreeSet::new();
@@ -522,7 +478,7 @@ mod tests {
         let instance = EmergencyMigratingSplTokenForwarderInstance::new(p, &rpc);
         let (a, b, c, d) = (key(1), key(2), key(3), key(4));
         let refs = [[5; 32], [6; 32]];
-        let built: [(&str, Instruction, Vec<u8>); 11] = [
+        let built: [(&str, Instruction, Vec<u8>); 8] = [
             (
                 "initialize",
                 instance.initialize_ix(&a, &b, [3; 32], &d),
@@ -559,17 +515,6 @@ mod tests {
                 vec![],
             ),
             ("version", instance.version_ix(), vec![]),
-            (
-                "close_escrow",
-                instance.close_escrow_ix(&a, &b, &c, &d),
-                vec![],
-            ),
-            (
-                "close_nonce_bitmaps_batch",
-                instance.close_nonce_bitmaps_batch_ix(&a, &b, &[key(5)]),
-                vec![],
-            ),
-            ("close_config", instance.close_config_ix(&a, &b), vec![]),
         ];
         let idl = crate::idl::emergency_migrating_idl();
         let mut names = BTreeSet::new();

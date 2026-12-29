@@ -12,6 +12,7 @@
 //! the forwarder accepts its calls.
 
 use anoma_pa_solana_client::external_call::{OutputMode, SolanaExternalCall};
+use anoma_pa_solana_client::pda::derive_pa_state_pda;
 use anoma_pa_solana_client::settlement::CallAccounts;
 use anoma_pa_solana_integration_test::envs::common::environment::Environment;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
@@ -39,6 +40,7 @@ use anomapay_spl_token_forwarder_bindings::{
     constants::forwarder_migrate_num_accounts,
     forwarder,
     input::{MigrateEntry, MigrateInput, encode_migrate_forwarder_input},
+    pda::derive_forwarder_config_pda,
 };
 use anomapay_spl_token_forwarder_integration_test::fixtures::ShieldedOwner;
 use anomapay_spl_token_forwarder_integration_test::logic::{logic_ref, random_logic_ref};
@@ -50,10 +52,12 @@ use anomapay_spl_token_forwarder_integration_test::setup::{
 use emergency_migrating_transfer_library::{
     EMERGENCY_MIGRATING_TOKEN_TRANSFER_ID, EmergencyMigratingTransferLogic,
 };
+use anyhow::Context as _;
 use solana_instruction::Instruction;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 use surfpool_sdk::Pubkey;
+use surfpool_sdk::cheatcodes::builders::SetAccount;
 use transfer_library::TransferLogic;
 
 /// 100 tokens at the mint's 6 decimals.
@@ -581,6 +585,76 @@ async fn reinitialize_refuses_a_ref_either_denylist_lacks() -> anyhow::Result<()
             "Error Code: LogicRefNotDenied.",
         )
         .await?;
+    }
+    Ok(())
+}
+
+// The denylists come from the adapter's state, recognized by its address, in
+// the layout this build pairs with: any other account is refused, whatever it
+// holds.
+
+/// `reinitialize` with `passed` as the adapter's state is refused as not
+/// that state.
+async fn reinitialize_refuses_as_the_adapters_state(
+    env: &LocalEnv,
+    local: &OwnedForwarder,
+    passed: Pubkey,
+) -> anyhow::Result<()> {
+    let state = derive_pa_state_pda(&env.protocol_adapter.program).0;
+    let mut ix = reinitialize(env, local, random_logic_ref(), &[logic_ref()]);
+    ix.accounts
+        .iter_mut()
+        .find(|meta| meta.pubkey == state)
+        .context("reinitialize takes the adapter's state")?
+        .pubkey = passed;
+    refuses_reinitialize(env, local, ix, &local.owner, "Error Code: InvalidPaState.").await
+}
+
+/// Writes the adapter's state, its data changed by `change`, at `address`.
+async fn write_adapter_state(
+    env: &LocalEnv,
+    address: Pubkey,
+    change: impl FnOnce(&mut Vec<u8>),
+) -> anyhow::Result<()> {
+    let state = derive_pa_state_pda(&env.protocol_adapter.program).0;
+    let mut account = env.protocol_adapter.rpc.get_account(&state).await?;
+    change(&mut account.data);
+    env.surfnet()?
+        .cheatcodes()
+        .execute(
+            SetAccount::new(address)
+                .lamports(account.lamports)
+                .data(account.data)
+                .owner(account.owner)
+                .executable(account.executable),
+        )
+        .context("failed to write the adapter's state")
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn reinitialize_refuses_another_account_as_the_adapters_state() -> anyhow::Result<()> {
+    let (mut env, local) = setup::upgraded_to(FORWARDER_EMERGENCY_MIGRATING_SO).await?;
+    deny(&mut env, logic_ref()).await?;
+    let config = derive_forwarder_config_pda(&local.forwarder.program).0;
+    reinitialize_refuses_as_the_adapters_state(&env, &local, config).await?;
+    let copy = Pubkey::new_unique();
+    write_adapter_state(&env, copy, |_| ()).await?;
+    reinitialize_refuses_as_the_adapters_state(&env, &local, copy).await
+}
+
+// The schema version is the byte after the account's 8-byte discriminator.
+#[tokio::test(flavor = "multi_thread")]
+async fn reinitialize_refuses_an_adapter_state_it_cannot_read() -> anyhow::Result<()> {
+    let changes: [fn(&mut Vec<u8>); 2] = [
+        |data| data[8] = data[8].wrapping_add(1),
+        |data| data.truncate(9),
+    ];
+    for change in changes {
+        let (mut env, local) = setup::upgraded_to(FORWARDER_EMERGENCY_MIGRATING_SO).await?;
+        deny(&mut env, logic_ref()).await?;
+        let state = derive_pa_state_pda(&env.protocol_adapter.program).0;
+        write_adapter_state(&env, state, change).await?;
+        reinitialize_refuses_as_the_adapters_state(&env, &local, state).await?;
     }
     Ok(())
 }

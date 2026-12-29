@@ -8,9 +8,7 @@
 
 import { BorshCoder, type Idl } from "@anchor-lang/core";
 import { getSetComputeUnitLimitInstruction } from "@solana-program/compute-budget";
-import { TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
 import {
-  AccountRole,
   address,
   appendTransactionMessageInstruction,
   blockhash,
@@ -22,7 +20,6 @@ import {
   pipe,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
-  type AccountMeta,
   type Address,
   type Instruction,
   type Rpc,
@@ -39,12 +36,10 @@ import {
   BPF_LOADER_UPGRADEABLE,
   deriveEventAuthorityPda,
   deriveForwarderConfigPda,
-  deriveForwarderEscrowAuthority,
   deriveMigrationRecordPda,
   deriveNonceBitmapPda,
   derivePaStatePda,
   deriveProgramDataAddress,
-  deriveTokenAccount,
   deriveUpgradeAuthorityPda,
   deriveVulnerableLogicRefsPda,
   SYSVAR_CLOCK_ADDRESS,
@@ -191,18 +186,17 @@ abstract class ForwarderInstance {
 
   /**
    * The instruction `name` at the forwarder's address: `accounts` by their IDL
-   * names, every one the IDL lists, in its order and with its flags, then
-   * `remaining`, and `args` encoded by the build's coder.
+   * names, every one the IDL lists, in its order and with its flags, and
+   * `args` encoded by the build's coder.
    */
   protected instruction(
     name: string,
     accounts: Record<string, Address>,
     args: object,
-    remaining: AccountMeta[] = [],
   ): Instruction {
     return {
       programAddress: this.address,
-      accounts: [...idlAccountMetas(this.idl, name, accounts), ...remaining],
+      accounts: idlAccountMetas(this.idl, name, accounts),
       data: this.coder.instruction.encode(name, args),
     };
   }
@@ -297,40 +291,6 @@ abstract class ForwarderInstance {
   /** `version`. */
   versionIx(): Instruction {
     return this.instruction("version", {}, {});
-  }
-
-  /** `close_escrow` of `mint`'s escrow into `recipientAta`, by the owner, while the adapter whose state is `paState` is paused. */
-  async closeEscrowIx(owner: Address, paState: Address, mint: Address, recipientAta: Address): Promise<Instruction> {
-    const [escrowAuthority] = await deriveForwarderEscrowAuthority(this.address);
-    return this.instruction(
-      "close_escrow",
-      {
-        authority: owner,
-        config: (await this.pdas()).config,
-        escrow_ata: await deriveTokenAccount(escrowAuthority, mint),
-        escrow_authority: escrowAuthority,
-        recipient_ata: recipientAta,
-        token_mint: mint,
-        token_program: TOKEN_PROGRAM_ADDRESS,
-        pa_state: paState,
-      },
-      {},
-    );
-  }
-
-  /** `close_nonce_bitmaps_batch` of `bitmaps`, by the owner, while the adapter whose state is `paState` is paused. */
-  async closeNonceBitmapsBatchIx(owner: Address, paState: Address, bitmaps: Address[]): Promise<Instruction> {
-    return this.instruction(
-      "close_nonce_bitmaps_batch",
-      { authority: owner, config: (await this.pdas()).config, pa_state: paState },
-      {},
-      bitmaps.map((bitmap) => ({ address: bitmap, role: AccountRole.WRITABLE })),
-    );
-  }
-
-  /** `close_config`, by the owner, while the adapter whose state is `paState` is paused. */
-  async closeConfigIx(owner: Address, paState: Address): Promise<Instruction> {
-    return this.instruction("close_config", { authority: owner, config: (await this.pdas()).config, pa_state: paState }, {});
   }
 }
 

@@ -60,6 +60,17 @@ fn unwrap_input_parses_the_client_encoding() {
     assert_eq!(input.recipient.to_bytes(), recipient);
 }
 
+#[test]
+fn the_clients_escrow_authority_is_the_programs() {
+    assert_eq!(
+        client::pda::derive_forwarder_escrow_authority(&spl_token_forwarder::ID),
+        (
+            spl_token_forwarder::ESCROW_AUTHORITY,
+            spl_token_forwarder::ESCROW_AUTHORITY_BUMP
+        )
+    );
+}
+
 /// The client derives a user's bitmap address from the program's own seed.
 #[test]
 fn the_clients_nonce_bitmap_address_is_the_programs() {
