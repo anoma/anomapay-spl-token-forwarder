@@ -35,8 +35,10 @@ use anomapay_spl_token_forwarder_client::generated::emergency_migrating_spl_toke
 use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constants::CONFIG_VERSION;
 use anomapay_spl_token_forwarder_client::contract::EmergencyMigratingSplTokenForwarderInstance;
 use anomapay_spl_token_forwarder_client::{
-    MigrateEntry, MigrateInput, decode_vulnerable_logic_refs, encode_migrate_forwarder_input,
-    forwarder_migrate_num_accounts,
+    accounts::decode_vulnerable_logic_refs,
+    constants::forwarder_migrate_num_accounts,
+    forwarder,
+    input::{MigrateEntry, MigrateInput, encode_migrate_forwarder_input},
 };
 use anomapay_spl_token_forwarder_integration_test::fixtures::ShieldedOwner;
 use anomapay_spl_token_forwarder_integration_test::logic::{logic_ref, random_logic_ref};
@@ -1166,7 +1168,7 @@ async fn the_production_build_refuses_a_migration() -> anyhow::Result<()> {
     // logic.
     let (mut env, local) = setup::local_below_this_builds_version().await?;
     env.send(
-        &[anomapay_spl_token_forwarder_client::reinitialize_ix(
+        &[forwarder::reinitialize_ix(
             &local.forwarder.program,
             &local.owner.pubkey(),
             bytes(PASSTHROUGH_LOGIC_VK),

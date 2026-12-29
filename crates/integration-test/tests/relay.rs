@@ -13,7 +13,8 @@ use anoma_pa_testkit::fixtures::passthrough;
 use anoma_pa_testkit::{execute_tx, prove_actions};
 use anoma_rm_risc0::utils::bytes_to_words;
 use anomapay_spl_token_forwarder_client::{
-    FORWARDER_UNWRAP_NUM_ACCOUNTS, build_unwrap_forwarder_accounts, encode_unwrap_forwarder_input,
+    constants::FORWARDER_UNWRAP_NUM_ACCOUNTS, forwarder::build_unwrap_forwarder_accounts,
+    input::encode_unwrap_forwarder_input,
 };
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
 use anomapay_spl_token_forwarder_integration_test::refusal::balances;

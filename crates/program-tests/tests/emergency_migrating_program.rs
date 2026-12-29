@@ -14,13 +14,13 @@ use spl_token_forwarder::emergency_migrating::{
 /// trigger's logic commits: the op byte, then the Borsh `MigrateInput`.
 #[test]
 fn migrate_input_parses_the_client_encoding() {
-    let entry = |i: u8| client::MigrateEntry {
+    let entry = |i: u8| client::input::MigrateEntry {
         nullifier: [10 + i; 32],
         commitment_tree_root: [20 + i; 32],
         vulnerable_logic_ref: [30 + i; 32],
         forwarder: [40 + i; 32],
     };
-    let encoded = client::encode_migrate_forwarder_input(&client::MigrateInput {
+    let encoded = client::input::encode_migrate_forwarder_input(&client::input::MigrateInput {
         token_mint: [1; 32],
         quantity: 300,
         entries: vec![entry(0), entry(1)],
@@ -58,7 +58,7 @@ fn the_client_decodes_the_vulnerable_logic_refs_the_program_stores() {
         }
         .try_serialize(&mut data)
         .unwrap();
-        let decoded = client::decode_vulnerable_logic_refs(&data);
+        let decoded = client::accounts::decode_vulnerable_logic_refs(&data);
         println!("{count} refs: {data:02x?} decodes to {decoded:?}");
         assert_eq!(decoded, Ok(logic_refs), "{count} refs");
     }

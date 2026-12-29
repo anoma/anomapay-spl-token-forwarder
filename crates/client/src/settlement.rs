@@ -115,7 +115,7 @@ fn nonce_bitmap(forwarder: &Pubkey, wrap: &WrapInput) -> (Pubkey, u64) {
 /// preceding instructions, which the settlement carries from index
 /// `preceding_start` on, so the indices k wraps name must be exactly
 /// `preceding_start..preceding_start + k`. Each check is built from the wrap
-/// input's signature ([`WrapInput::signature`](crate::WrapInput::signature)).
+/// input's signature ([`WrapInput::signature`]).
 pub fn settlement_calls(
     forwarder: &Pubkey,
     protocol_adapter: &Pubkey,

@@ -7,6 +7,8 @@ use anchor_lang::{
     AccountDeserialize, AnchorDeserialize, AnchorSerialize, Discriminator, InstructionData,
     ToAccountMetas,
 };
+use anoma_pa_solana_client::events::cpi_event_discriminator;
+use anoma_pa_solana_client::pda::derive_program_data_address;
 use anoma_pa_solana_client::settlement::CallAccounts;
 use anoma_pa_solana_integration_test::envs::common::environment::Environment;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
@@ -24,7 +26,8 @@ use anomapay_spl_token_forwarder_client::generated::spl_token_forwarder::constan
     CONFIG_VERSION, NONCES_PER_WORD,
 };
 use anomapay_spl_token_forwarder_client::{
-    derive_forwarder_config_pda, derive_forwarder_escrow_authority, initialize_ix, upgrade_ixs,
+    forwarder::{initialize_ix, upgrade_ixs},
+    pda::{derive_forwarder_config_pda, derive_forwarder_escrow_authority},
 };
 use anyhow::Context;
 use sha2::{Digest, Sha256};
@@ -190,9 +193,7 @@ pub async fn upgrade<P>(
 ) -> anyhow::Result<()> {
     let rpc = &env.protocol_adapter.rpc;
     let program_data = rpc
-        .get_account(&anoma_pa_solana_client::derive_program_data_address(
-            program,
-        ))
+        .get_account(&derive_program_data_address(program))
         .await
         .with_context(|| format!("{program} has no program data"))?;
     let held = program_data.data.len() - UpgradeableLoaderState::size_of_programdata_metadata();
@@ -622,7 +623,7 @@ pub fn nonce_is_used(bitmap: &NonceBitmap, nonce: u64) -> bool {
 pub fn event_order(executed: &Executed, program: &Pubkey) -> anyhow::Result<Vec<[u8; 8]>> {
     Ok(executed
         .cpi_events(program)
-        .map(anoma_pa_solana_client::cpi_event_discriminator)
+        .map(cpi_event_discriminator)
         .collect::<Result<_, _>>()?)
 }
 
@@ -662,7 +663,7 @@ pub async fn upgrade_authority<P>(
     env: &Environment<P>,
     program: &Pubkey,
 ) -> anyhow::Result<Option<Pubkey>> {
-    let program_data = anoma_pa_solana_client::derive_program_data_address(program);
+    let program_data = derive_program_data_address(program);
     let data = env
         .protocol_adapter
         .rpc
