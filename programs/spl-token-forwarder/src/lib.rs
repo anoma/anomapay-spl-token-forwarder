@@ -347,28 +347,24 @@ pub mod spl_token_forwarder {
 /// recipient on the other.
 fn require_token_account(token_account: &AccountInfo, mint: &Pubkey, owner: &Pubkey) -> Result<()> {
     let data = token_account.try_borrow_data()?;
-    let field = |offset: usize| -> Result<Pubkey> {
-        let bytes: [u8; 32] = data
-            .get(offset..offset + 32)
-            .ok_or(ErrorCode::InvalidTokenAccountData)?
-            .try_into()
-            .unwrap();
-        Ok(Pubkey::new_from_array(bytes))
+    // None where the data ends before the field.
+    let field = |offset: usize| -> Option<Pubkey> {
+        Some(Pubkey::new_from_array(*data.get(offset..)?.first_chunk()?))
     };
-    let actual_mint = field(TOKEN_ACCOUNT_MINT_OFFSET)?;
-    if actual_mint != *mint {
+    let actual_mint = field(TOKEN_ACCOUNT_MINT_OFFSET);
+    if actual_mint != Some(*mint) {
         msg!(
-            "Token account {} holds mint {}, expected {}",
+            "Token account {} holds mint {:?}, expected {}",
             token_account.key(),
             actual_mint,
             mint
         );
         return Err(ErrorCode::WrongTokenAccountMint.into());
     }
-    let actual_owner = field(TOKEN_ACCOUNT_OWNER_OFFSET)?;
-    if actual_owner != *owner {
+    let actual_owner = field(TOKEN_ACCOUNT_OWNER_OFFSET);
+    if actual_owner != Some(*owner) {
         msg!(
-            "Token account {} is owned by {}, expected {}",
+            "Token account {} is owned by {:?}, expected {}",
             token_account.key(),
             actual_owner,
             owner
@@ -381,7 +377,6 @@ fn require_token_account(token_account: &AccountInfo, mint: &Pubkey, owner: &Pub
 fn spl_transfer_ix(
     source: &Pubkey,
     destination: &Pubkey,
-    authority: &Pubkey,
     amount: u64,
 ) -> anchor_lang::solana_program::instruction::Instruction {
     let mut data = [0u8; 9];
@@ -393,7 +388,7 @@ fn spl_transfer_ix(
         accounts: vec![
             AccountMeta::new(*source, false),
             AccountMeta::new(*destination, false),
-            AccountMeta::new_readonly(*authority, true),
+            AccountMeta::new_readonly(ESCROW_AUTHORITY, true),
         ],
         data: data.to_vec(),
     }
@@ -405,6 +400,8 @@ fn spl_transfer_ix(
 /// approval, the balance and that both accounts hold the same mint, and its
 /// refusal halts the forwarder with the token program's error; the
 /// transferred amount is exact, so no before/after balance check is needed.
+/// The instruction names the escrow authority and the token program, so the
+/// runtime refuses it when either is not among the accounts.
 fn transfer_signed_by_escrow<'info>(
     source: &AccountInfo<'info>,
     destination: &AccountInfo<'info>,
@@ -412,16 +409,7 @@ fn transfer_signed_by_escrow<'info>(
     token_program: &AccountInfo<'info>,
     amount: u64,
 ) -> Result<()> {
-    require!(
-        token_program.key() == SPL_TOKEN_PROGRAM_ID,
-        ErrorCode::InvalidTokenProgram
-    );
-    require!(
-        escrow_authority.key() == ESCROW_AUTHORITY,
-        ErrorCode::InvalidEscrowAuthority
-    );
-
-    let transfer_ix = spl_transfer_ix(source.key, destination.key, escrow_authority.key, amount);
+    let transfer_ix = spl_transfer_ix(source.key, destination.key, amount);
     invoke_signed(
         &transfer_ix,
         &[
@@ -485,7 +473,7 @@ fn execute_wrap<'info>(ctx: &Context<'info, ForwardCall<'info>>, input: &[u8]) -
     // user, as Permit2 transfers from the signing owner; the destination to
     // the escrow.
     require_token_account(user_ata, &wrap.token_mint, &wrap.user)?;
-    require_token_account(escrow_ata, &wrap.token_mint, escrow_authority.key)?;
+    require_token_account(escrow_ata, &wrap.token_mint, &ESCROW_AUTHORITY)?;
 
     ed25519::verify_ed25519_instruction(
         &ctx.accounts.ix_sysvar,
@@ -530,7 +518,7 @@ fn execute_unwrap(ctx: &Context<ForwardCall>, input: &[u8]) -> Result<()> {
         return Err(ErrorCode::InsufficientRemainingAccounts.into());
     };
 
-    require_token_account(escrow_ata, &unwrap.token_mint, escrow_authority.key)?;
+    require_token_account(escrow_ata, &unwrap.token_mint, &ESCROW_AUTHORITY)?;
     require_token_account(recipient_ata, &unwrap.token_mint, &unwrap.recipient)?;
     transfer_signed_by_escrow(
         escrow_ata,
