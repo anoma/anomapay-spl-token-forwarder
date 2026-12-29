@@ -66,15 +66,11 @@ pub enum ErrorCode {
     #[msg("Ed25519 message mismatch")]
     Ed25519MessageMismatch,
 
-    #[msg("Protocol Adapter not paused - cannot close the forwarder's accounts")]
-    ProtocolAdapterNotPaused,
-
-    #[msg("Invalid PA state account - does not match derived PDA from protocol_adapter")]
-    InvalidPaState,
-
-    /// The EVM forwarder's `ZeroProtocolAdapterNotAllowed`.
+    /// The EVM forwarder's `ZeroProtocolAdapterNotAllowed`. Numbered 18:
+    /// 16 is unused, and 17 is the emergency-migrating build's
+    /// `InvalidPaState`.
     #[msg("Zero protocol adapter not allowed")]
-    ZeroProtocolAdapterNotAllowed,
+    ZeroProtocolAdapterNotAllowed = 18,
 
     /// The EVM forwarder's `ZeroLogicRefNotAllowed`.
     #[msg("Zero logic ref not allowed")]
@@ -182,4 +178,8 @@ error_codes! {
     /// as the adapter's marker of a nullifier is not at its address.
     #[msg("Nullifier PDA mismatch - not the adapter's marker of the nullifier")]
     NullifierPdaMismatch,
+
+    /// Numbered 17 to keep the code it had in both builds.
+    #[msg("Invalid PA state account - does not match derived PDA from protocol_adapter")]
+    InvalidPaState = 17,
 }

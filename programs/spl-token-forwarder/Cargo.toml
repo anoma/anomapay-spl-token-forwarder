@@ -32,9 +32,9 @@ solana-sha256-hasher = "3.1"
 # Standard base64 of the signed message hash. 0.21 is the version anchor-lang
 # 1.2.0 requires, so the on-chain graph has one base64.
 base64 = "0.21.7"
-# The adapter's state account type, so the closing instructions' paused check
-# reads the flag through the adapter's own layout instead of byte offsets, and
-# the upgrade helpers the adapter shares with its forwarders.
+# The upgrade helpers the adapter shares with its forwarders, and the adapter's
+# state account type, through which an emergency migration reads its denylists
+# and its commitment tree root.
 protocol-adapter = { workspace = true }
 # The digest type of the adapter's historical-root check, which an emergency
 # migration runs on each resource's root; the adapter's version.

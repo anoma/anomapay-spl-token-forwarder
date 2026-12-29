@@ -1,6 +1,6 @@
 # Operating the SPL token forwarder
 
-The SPL token forwarder holds the wrapped SPL tokens of AnomaPay in escrow. It executes the wrap and unwrap calls that the adapter forwards to it. The forwarder has one authority, the **owner**, which its config PDA records at initialization. The owner upgrades the program and rotates the logic ref. While the adapter is paused, the owner can also close the accounts of the forwarder.
+The SPL token forwarder holds the wrapped SPL tokens of AnomaPay in escrow. It executes the wrap and unwrap calls that the adapter forwards to it. The forwarder has one authority, the **owner**, which its config PDA records at initialization. The owner upgrades the program and rotates the logic ref.
 
 The procedures of the adapter (its deployment, owner, pause and kind tree) are in the [docs/OPERATIONS.md](https://github.com/anoma/solana-protocol-adapter/blob/main/solana-pa-prototype/docs/OPERATIONS.md) of the adapter repository.
 
@@ -119,14 +119,6 @@ A circuit version of the transfer resource can have a flaw that lets false proof
 
 ## Retiring the forwarder
 
-Retirement closes accounts permanently, so do it by hand on a live cluster.
+The forwarder has no instruction that closes its accounts, as the EVM forwarder has none. A paused adapter makes no calls to the forwarder, so to retire a forwarder, pause its adapter. The pause stops every settlement of the adapter, so the holders of wrapped tokens must unwrap them first. The escrow keeps its tokens, and the accounts keep their rent.
 
-The closing instructions recover the rent of accounts that EVM storage does not have, so they have no EVM counterpart. Only the owner can call them, and the owner can already replace the code of the program. Each closing instruction refuses to run while the adapter is not paused.
-
-When the adapter is paused, the owner signs these instructions in this order:
-
-1. `close_nonce_bitmaps_batch` over every nonce bitmap that the forwarder owns. This ends the replay protection of wraps. The forwarder cannot be initialized again, because its upgrade authority is its own PDA.
-2. `close_escrow` for the escrow of each mint. It moves the tokens of the escrow to a token account that the owner names, and closes the escrow.
-3. `close_config`. This also ends the ownership of the forwarder: without a config, `upgrade` and `reinitialize` cannot run.
-
-The program stays on chain, and its upgrade authority stays its own PDA.
+To move the tokens or to recover the rent, the owner must upgrade the forwarder to a build that does so. After `renounce_ownership`, nobody can do this.

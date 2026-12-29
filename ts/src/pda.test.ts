@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { address, getProgramDerivedAddress, type Address } from "@solana/kit";
+import { address, getAddressDecoder, getProgramDerivedAddress, type Address } from "@solana/kit";
 
 import { emergencyMigratingIdl, idl } from "./idl.js";
 import {
@@ -21,7 +21,6 @@ describe("PDA derivation", () => {
   it("each derived account is the address the IDLs determine", async () => {
     const helpers: Record<string, Address> = {
       config: (await deriveForwarderConfigPda(FORWARDER))[0],
-      escrow_authority: (await deriveForwarderEscrowAuthority(FORWARDER))[0],
       event_authority: await deriveEventAuthorityPda(FORWARDER),
       upgrade_authority: await deriveUpgradeAuthorityPda(FORWARDER),
       program_data: await deriveProgramDataAddress(FORWARDER),
@@ -47,6 +46,14 @@ describe("PDA derivation", () => {
       }
     }
     expect([...checked].sort()).toEqual(Object.keys(helpers).sort());
+  });
+
+  // No instruction of the IDLs names the escrow authority with an address, so
+  // this is the one the Rust client derives for the same program.
+  it("derives the Rust client's escrow authority", async () => {
+    const program = getAddressDecoder().decode(new Uint8Array(32).fill(9));
+    const [escrowAuthority] = await deriveForwarderEscrowAuthority(program);
+    expect(escrowAuthority).toBe("7VW1B28SQgEXDytdUCBxi6NWS7kCigKCKZe7qeQ4Jm1y");
   });
 
 });

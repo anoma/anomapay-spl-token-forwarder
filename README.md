@@ -27,8 +27,8 @@ The adapter calls the forwarder through the external calls that the resources of
 
 The program builds against the program crate of the adapter. `Cargo.toml` pins that crate by release tag. The program uses the crate for two purposes:
 
-- It reads the state account of the adapter. Before the owner closes the accounts of the forwarder, the program checks that the adapter is paused.
 - It uses the upgrade helpers that the adapter shares with its forwarders.
+- The emergency-migrating build reads the denylists and the commitment tree root of the adapter from the state account of the adapter.
 
 ## Development commands
 

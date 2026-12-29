@@ -15,9 +15,9 @@ use arm_core::Digest;
 use protocol_adapter::events::event_discriminator;
 use protocol_adapter::nullifier::derive_nullifier_pda;
 use protocol_adapter::root::is_root_valid;
-use protocol_adapter::state::PAStateAccount;
+use protocol_adapter::state::{PAStateAccount, PA_STATE_SEED};
 
-use crate::{read_pa_state, Config, ErrorCode, ForwardCall, Reinitialize, CONFIG_VERSION};
+use crate::{Config, ErrorCode, ForwardCall, Reinitialize, CONFIG_VERSION};
 
 /// The op byte of a `forward_call` input that migrates resources, after
 /// `OP_WRAP` and `OP_UNWRAP`, as the EVM draft's call type `Migrate`.
@@ -145,6 +145,34 @@ pub struct Migrated {
 #[event(discriminator = &event_discriminator("VulnerableLogicRefListed([u8;32])"))]
 pub struct VulnerableLogicRefListed {
     pub logic_ref: [u8; 32],
+}
+
+/// The adapter's state, read from `pa_state` through the adapter's own
+/// account type: the account must be the state account of the adapter the
+/// config names.
+fn read_pa_state(config: &Config, pa_state: &AccountInfo) -> Result<PAStateAccount> {
+    let state = decode_pa_state(&pa_state.try_borrow_data()?)?;
+    // The adapter creates its state only at the canonical bump, which it
+    // stores: one address computation checks the account, no search.
+    let address =
+        Pubkey::create_program_address(&[PA_STATE_SEED, &[state.bump]], &config.protocol_adapter)
+            .map_err(|_| ErrorCode::InvalidPaState)?;
+    require_keys_eq!(pa_state.key(), address, ErrorCode::InvalidPaState);
+    Ok(state)
+}
+
+/// A PA state account's data, decoded through the adapter's own account
+/// type. Data that is not a PA state account in the layout the adapter this
+/// build pairs with writes (wrong discriminator, truncated, another schema
+/// version) is an error, never a state.
+fn decode_pa_state(data: &[u8]) -> Result<PAStateAccount> {
+    let state =
+        PAStateAccount::try_deserialize(&mut &data[..]).map_err(|_| ErrorCode::InvalidPaState)?;
+    require!(
+        state.schema_version == protocol_adapter::state::SCHEMA_VERSION,
+        ErrorCode::InvalidPaState
+    );
+    Ok(state)
 }
 
 /// Both of the adapter's denylists hold `logic_ref` when `denied`, as the EVM

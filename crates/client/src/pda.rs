@@ -42,6 +42,18 @@ pub fn derive_nonce_bitmap_pda(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The TypeScript client's test expects the same address.
+    #[test]
+    fn the_escrow_authority_is_the_typescript_clients() {
+        assert_eq!(
+            derive_forwarder_escrow_authority(&Pubkey::new_from_array([9; 32]))
+                .0
+                .to_string(),
+            "7VW1B28SQgEXDytdUCBxi6NWS7kCigKCKZe7qeQ4Jm1y"
+        );
+    }
+
     use crate::emergency_migrating::derive_vulnerable_logic_refs_pda;
     use crate::forwarder::tests::idl_address;
     use crate::generated::spl_token_forwarder::ID;
@@ -53,7 +65,6 @@ mod tests {
     fn the_forwarder_pdas_are_the_ones_its_idls_declare() {
         let helpers = [
             ("config", derive_forwarder_config_pda(&ID).0),
-            ("escrow_authority", derive_forwarder_escrow_authority(&ID).0),
             (
                 "vulnerable_logic_refs",
                 derive_vulnerable_logic_refs_pda(&ID).0,
@@ -83,7 +94,7 @@ mod tests {
         assert_eq!(
             checked,
             helpers.iter().map(|(name, _)| *name).collect(),
-            "every helper is checked against some IDL account"
+            "every helper listed is checked against some IDL account"
         );
     }
 }

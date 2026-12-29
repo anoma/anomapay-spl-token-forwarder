@@ -197,78 +197,6 @@ pub fn version_ix(forwarder_program: &Pubkey) -> Instruction {
     instruction(forwarder_program, accounts::Version {}, args::Version {})
 }
 
-/// Build the forwarder's `close_escrow`: while the adapter whose state is
-/// `pa_state` is paused, the owner drains `mint`'s escrow to the token
-/// account `recipient_ata` and closes it, taking its rent.
-pub fn close_escrow_ix(
-    forwarder_program: &Pubkey,
-    owner: &Pubkey,
-    pa_state: &Pubkey,
-    mint: &Pubkey,
-    recipient_ata: &Pubkey,
-) -> Instruction {
-    let (escrow_authority, _) = derive_forwarder_escrow_authority(forwarder_program);
-    instruction(
-        forwarder_program,
-        accounts::CloseEscrow {
-            authority: *owner,
-            config: derive_forwarder_config_pda(forwarder_program).0,
-            escrow_ata: get_associated_token_address(&escrow_authority, mint),
-            escrow_authority,
-            recipient_ata: *recipient_ata,
-            token_mint: *mint,
-            token_program: spl_token_interface::id(),
-            pa_state: *pa_state,
-        },
-        args::CloseEscrow {},
-    )
-}
-
-/// Build the forwarder's `close_nonce_bitmaps_batch`: while the adapter
-/// whose state is `pa_state` is paused, the owner closes the nonce bitmaps
-/// `bitmaps`, taking their rent.
-pub fn close_nonce_bitmaps_batch_ix(
-    forwarder_program: &Pubkey,
-    owner: &Pubkey,
-    pa_state: &Pubkey,
-    bitmaps: &[Pubkey],
-) -> Instruction {
-    let mut ix = instruction(
-        forwarder_program,
-        accounts::CloseNonceBitmapsBatch {
-            authority: *owner,
-            config: derive_forwarder_config_pda(forwarder_program).0,
-            pa_state: *pa_state,
-        },
-        args::CloseNonceBitmapsBatch {},
-    );
-    ix.accounts.extend(
-        bitmaps
-            .iter()
-            .map(|bitmap| AccountMeta::new(*bitmap, false)),
-    );
-    ix
-}
-
-/// Build the forwarder's `close_config`: while the adapter whose state is
-/// `pa_state` is paused, the owner closes the config, taking its rent. The
-/// forwarder serves nothing after it.
-pub fn close_config_ix(
-    forwarder_program: &Pubkey,
-    owner: &Pubkey,
-    pa_state: &Pubkey,
-) -> Instruction {
-    instruction(
-        forwarder_program,
-        accounts::CloseConfig {
-            authority: *owner,
-            config: derive_forwarder_config_pda(forwarder_program).0,
-            pa_state: *pa_state,
-        },
-        args::CloseConfig {},
-    )
-}
-
 /// The head of every forwarder CPI segment: the forwarder, the program the
 /// adapter calls, then the accounts of its `forward_call`, as the generated
 /// `client::accounts::ForwardCall` lays them out.
@@ -413,31 +341,6 @@ acct cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN false false
 == version
 program cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN
 data 7641c3c681d8fcc0
-== close_escrow
-program cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN
-data 8bab5e92bf5b9032
-acct 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi true true
-acct 8uZ1Xjv8Jsyfi98uTWryPLi1GrLijtpsgA45EqGhJMEb false false
-acct CiDJk7HUU3KHSErtNP7ktQwpjScr5te9eHhpXwEUcdJC false true
-acct 7VW1B28SQgEXDytdUCBxi6NWS7kCigKCKZe7qeQ4Jm1y false false
-acct GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq false true
-acct CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8 false false
-acct TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA false false
-acct 8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR false false
-== close_nonce_bitmaps_batch
-program cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN
-data d4430fbee28d8e65
-acct 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi true true
-acct 8uZ1Xjv8Jsyfi98uTWryPLi1GrLijtpsgA45EqGhJMEb false false
-acct 8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR false false
-acct LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY false true
-acct QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF false true
-== close_config
-program cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN
-data 9109489d5f7d3d55
-acct 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi true true
-acct 8uZ1Xjv8Jsyfi98uTWryPLi1GrLijtpsgA45EqGhJMEb false true
-acct 8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR false false
 ";
 
     pub(crate) fn key(n: u8) -> Pubkey {
@@ -493,15 +396,6 @@ acct 8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR false false
                 upgrade_ixs(&p, &key(1), &key(2), &key(3))[1].clone(),
             ),
             ("version", version_ix(&p)),
-            (
-                "close_escrow",
-                close_escrow_ix(&p, &key(1), &key(2), &key(3), &key(4)),
-            ),
-            (
-                "close_nonce_bitmaps_batch",
-                close_nonce_bitmaps_batch_ix(&p, &key(1), &key(2), &[key(5), key(6)]),
-            ),
-            ("close_config", close_config_ix(&p, &key(1), &key(2))),
         ] {
             assert_is_expected(EXPECTED, name, &ix);
         }
@@ -794,49 +688,5 @@ acct 8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR false false
         let ix = version_ix(&forwarder);
         let _ = assert_matches_the_idl(&crate::idl::idl(), &ix, "version", &[]);
         assert!(ix.accounts.is_empty());
-    }
-
-    #[test]
-    fn the_closing_instructions_match_the_forwarders_idl() {
-        let forwarder = crate::generated::spl_token_forwarder::ID;
-        let (owner, pa_state, mint, recipient_ata) = (
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-        );
-
-        let ix = close_escrow_ix(&forwarder, &owner, &pa_state, &mint, &recipient_ata);
-        let by_name = assert_matches_the_idl(&crate::idl::idl(), &ix, "close_escrow", &[]);
-        let escrow_authority = derive_forwarder_escrow_authority(&forwarder).0;
-        assert_eq!(by_name("authority"), owner);
-        assert_eq!(
-            by_name("escrow_ata"),
-            get_associated_token_address(&escrow_authority, &mint)
-        );
-        assert_eq!(by_name("recipient_ata"), recipient_ata);
-        assert_eq!(by_name("token_mint"), mint);
-        assert_eq!(by_name("pa_state"), pa_state);
-        assert_eq!(ix.accounts.len(), 8);
-
-        let ix = close_config_ix(&forwarder, &owner, &pa_state);
-        let by_name = assert_matches_the_idl(&crate::idl::idl(), &ix, "close_config", &[]);
-        assert_eq!(by_name("authority"), owner);
-        assert_eq!(by_name("pa_state"), pa_state);
-        assert_eq!(ix.accounts.len(), 3);
-
-        let bitmaps = [Pubkey::new_unique(), Pubkey::new_unique()];
-        let ix = close_nonce_bitmaps_batch_ix(&forwarder, &owner, &pa_state, &bitmaps);
-        let by_name =
-            assert_matches_the_idl(&crate::idl::idl(), &ix, "close_nonce_bitmaps_batch", &[]);
-        assert_eq!(by_name("authority"), owner);
-        assert_eq!(by_name("pa_state"), pa_state);
-        assert_eq!(
-            ix.accounts[3..].to_vec(),
-            bitmaps
-                .map(|bitmap| AccountMeta::new(bitmap, false))
-                .to_vec(),
-            "the bitmaps, writable, as remaining accounts"
-        );
     }
 }

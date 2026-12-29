@@ -17,9 +17,6 @@
  *                                     STF_LOGIC_REF, once; escrow and nonce
  *                                     bitmaps are untouched.
  *
- * Closing escrows, nonce bitmaps or the config are not commands: on a live
- * cluster they are done by hand (docs/OPERATIONS.md).
- *
  * The program enforces who may do what and when; a refused command fails
  * with the program's error (OwnableUnauthorizedAccount, InvalidInitialization,
  * ...).
