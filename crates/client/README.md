@@ -58,7 +58,7 @@ On macOS, remove `-s -- --daemon` from the command. In a checkout of this reposi
 Each `bindings/v*` tag has a release of the crate on crates.io at the version of the tag:
 
 ```toml
-anomapay-spl-token-forwarder-bindings = "0.15.0"
+anomapay-spl-token-forwarder-bindings = "0.16.0"
 ```
 
 ### Build
