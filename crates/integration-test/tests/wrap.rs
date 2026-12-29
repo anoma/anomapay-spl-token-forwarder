@@ -3,9 +3,9 @@
 //! the forwarder refuses, with no tokens moved.
 
 use anchor_lang::Discriminator;
-use anoma_pa_solana_client::generated::protocol_adapter::client::args::Execute;
-use anoma_pa_solana_client::generated::protocol_adapter::events::ActionExecuted;
-use anoma_pa_solana_client::settlement::{CallAccounts, transaction_size};
+use anoma_pa_solana_bindings::generated::protocol_adapter::client::args::Execute;
+use anoma_pa_solana_bindings::generated::protocol_adapter::events::ActionExecuted;
+use anoma_pa_solana_bindings::settlement::{CallAccounts, transaction_size};
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::test_forwarder;
 use anoma_pa_testkit::transaction::Transaction;

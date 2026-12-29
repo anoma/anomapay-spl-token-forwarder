@@ -26,9 +26,9 @@ use crate::generated::emergency_migrating_spl_token_forwarder::accounts::Migrati
 use crate::generated::emergency_migrating_spl_token_forwarder::constants::LEGACY_FORWARDER;
 use crate::generated::spl_token_forwarder::accounts::Config;
 use crate::pda::derive_forwarder_config_pda;
-use anoma_pa_solana_client::addresses::clusters;
-use anoma_pa_solana_client::contract::{transport_error, view};
-pub use anoma_pa_solana_client::contract::{Error, Result};
+use anoma_pa_solana_bindings::addresses::clusters;
+use anoma_pa_solana_bindings::contract::{implementation_hash, transport_error, view};
+pub use anoma_pa_solana_bindings::contract::{Error, Result};
 
 /// Returns an SPL token forwarder instance of the environment for the given
 /// RPC client. An emergency-migrating build at the recorded address is
@@ -142,6 +142,13 @@ impl<'a, B> Instance<'a, B> {
     /// `owner()`: the zero key once the ownership is renounced.
     pub async fn owner(&self) -> Result<Pubkey> {
         Ok(self.config().await?.owner)
+    }
+
+    /// `getImplementation()`: the code the forwarder runs, named by its hash
+    /// ([`implementation_hash`]). An upgrade replaces the code in place, so
+    /// it has no address of its own.
+    pub async fn get_implementation(&self) -> Result<[u8; 32]> {
+        implementation_hash(self.rpc, &self.address).await
     }
 
     /// `VERSION()`: the forwarder's `version` simulated, with `fee_payer`,

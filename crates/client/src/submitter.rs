@@ -1,8 +1,8 @@
 //! How a submitter passes the forwarder its calls' accounts: the adapter
 //! client's `Forwarder` for this program, through `settlement_calls`.
 
-use anoma_pa_solana_client::external_call::SolanaExternalCall;
-use anoma_pa_solana_client::forwarders::{CallAccountsFuture, Forwarder};
+use anoma_pa_solana_bindings::external_call::SolanaExternalCall;
+use anoma_pa_solana_bindings::forwarders::{CallAccountsFuture, Forwarder};
 use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 

@@ -7,8 +7,8 @@
 
 use std::collections::BTreeSet;
 
-use anoma_pa_solana_client::external_call::SolanaExternalCall;
-use anoma_pa_solana_client::settlement::CallAccounts;
+use anoma_pa_solana_bindings::external_call::SolanaExternalCall;
+use anoma_pa_solana_bindings::settlement::CallAccounts;
 use solana_ed25519_program::new_ed25519_instruction_with_signature;
 use solana_instruction::Instruction;
 use solana_pubkey::Pubkey;
@@ -226,7 +226,7 @@ mod tests {
         encode_migrate_forwarder_input, encode_unwrap_forwarder_input, encode_wrap_forwarder_input,
         MigrateEntry, MigrateInput, WrapInput,
     };
-    use anoma_pa_solana_client::external_call::OutputMode;
+    use anoma_pa_solana_bindings::external_call::OutputMode;
 
     const FORWARDER: Pubkey = Pubkey::new_from_array([7; 32]);
     const PAYER: Pubkey = Pubkey::new_from_array([8; 32]);

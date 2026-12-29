@@ -30,7 +30,7 @@ anoma-pa-solana-integration-test = { git = "https://github.com/anoma/solana-prot
 # generated bindings (account decoding, discriminators).
 anchor-lang = "1.2.2"
 # The client and pa-testkit the harness pins.
-anoma-pa-solana-client = "0.16.0"
+anoma-pa-solana-bindings = "0.17.0"
 anoma-pa-testkit = { git = "https://github.com/anoma/pa-testkit", rev = "63f8ef88f21409972b31deef76710526d6be5525", default-features = false, features = [
   "fixtures",
 ] }

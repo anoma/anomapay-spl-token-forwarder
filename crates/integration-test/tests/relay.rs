@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use anoma_pa_solana_client::external_call::{OutputMode, SolanaExternalCall};
-use anoma_pa_solana_client::forwarders::{CallAccountsFuture, Forwarder};
-use anoma_pa_solana_client::settlement::CallAccounts;
+use anoma_pa_solana_bindings::external_call::{OutputMode, SolanaExternalCall};
+use anoma_pa_solana_bindings::forwarders::{CallAccountsFuture, Forwarder};
+use anoma_pa_solana_bindings::settlement::CallAccounts;
 use anoma_pa_solana_integration_test::test_forwarder::{RELAY_OK, relay_input};
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
 use anoma_pa_testkit::fixtures::passthrough;

@@ -1,7 +1,7 @@
 //! Initializing the forwarder: who may, the zero values it refuses, and what
 //! it stores and announces.
 
-use anoma_pa_solana_client::pda::{derive_program_data_address, derive_upgrade_authority_pda};
+use anoma_pa_solana_bindings::pda::{derive_program_data_address, derive_upgrade_authority_pda};
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::executed::Executed;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};

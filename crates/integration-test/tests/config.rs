@@ -4,7 +4,7 @@
 //! through settlement (wrap.rs, unwrap.rs).
 
 use anchor_lang::{InstructionData, ToAccountMetas};
-use anoma_pa_solana_client::pda::derive_event_authority_pda;
+use anoma_pa_solana_bindings::pda::derive_event_authority_pda;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
 use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::client::{

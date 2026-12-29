@@ -2,7 +2,7 @@
 //! and its event, and every account and recipient the forwarder refuses,
 //! with no tokens moved.
 
-use anoma_pa_solana_client::external_call::{OutputMode, SolanaExternalCall};
+use anoma_pa_solana_bindings::external_call::{OutputMode, SolanaExternalCall};
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_testkit::fixtures::passthrough;
 use anoma_pa_testkit::prove_actions;

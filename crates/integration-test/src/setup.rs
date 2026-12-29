@@ -7,9 +7,9 @@ use anchor_lang::{
     AccountDeserialize, AnchorDeserialize, AnchorSerialize, Discriminator, InstructionData,
     ToAccountMetas,
 };
-use anoma_pa_solana_client::events::cpi_event_discriminator;
-use anoma_pa_solana_client::pda::derive_program_data_address;
-use anoma_pa_solana_client::settlement::CallAccounts;
+use anoma_pa_solana_bindings::events::cpi_event_discriminator;
+use anoma_pa_solana_bindings::pda::derive_program_data_address;
+use anoma_pa_solana_bindings::settlement::CallAccounts;
 use anoma_pa_solana_integration_test::envs::common::environment::Environment;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::executed::Executed;

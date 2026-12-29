@@ -9,7 +9,7 @@ use solana_instruction::{AccountMeta, Instruction};
 use solana_pubkey::Pubkey;
 use solana_sdk_ids::system_program;
 
-use anoma_pa_solana_client::pda::{
+use anoma_pa_solana_bindings::pda::{
     derive_event_authority_pda, derive_nullifier_pda, derive_pa_state_pda, derive_root_marker_pda,
 };
 
