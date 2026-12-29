@@ -25,8 +25,9 @@ The adapter calls the forwarder through the external calls that the resources of
 | `client/` | The cluster helpers of the operator scripts: the provider, the records of the loader for a program, the events of a transaction, and the metadata account of the IDL. The operator scripts build instructions with the instance of the TypeScript bindings |
 | `docs/` | [OPERATIONS.md](docs/OPERATIONS.md) (how to deploy and operate the forwarder), [INTEGRATION.md](docs/INTEGRATION.md) (its events and call segments), [EMERGENCY_MIGRATION.md](docs/EMERGENCY_MIGRATION.md) (the emergency-migrating build, for a flaw in a circuit version) and [DEVNET_DEPLOYMENT.md](docs/DEVNET_DEPLOYMENT.md) (the record of the devnet deployment) |
 
-The program builds against the program crate of the adapter. `Cargo.toml` pins that crate by release tag. The program uses the crate for two purposes:
+The program builds against the program crate of the adapter. `Cargo.toml` pins that crate by release tag. The program uses the crate for three purposes:
 
+- `forward_call` takes its caller check from the crate. The check decides who can move the tokens in escrow.
 - It uses the upgrade helpers that the adapter shares with its forwarders.
 - The emergency-migrating build reads the denylists and the commitment tree root of the adapter from the state account of the adapter.
 

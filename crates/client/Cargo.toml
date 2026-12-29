@@ -1,18 +1,23 @@
 [package]
 name = "anomapay-spl-token-forwarder-bindings"
-version = "0.15.0"
+version = "0.16.0"
 edition = "2021"
 license = "MIT"
 description = "Client bindings for the AnomaPay SPL token forwarder: instruction builders, CPI segments, wire formats, events"
 repository = "https://github.com/anoma/anomapay-spl-token-forwarder"
 # The tests that check the crate against the repository's files outside it
-# (`fixtures/`, `env/`): the published crate does not carry those.
-exclude = ["tests/addresses.rs", "tests/cross_package_fixture.rs"]
+# (`fixtures/`, `env/`), and the check of the packaged crate: the published
+# crate does not carry those.
+exclude = ["tests/addresses.rs", "tests/cross_package_fixture.rs", "consumer-check.sh"]
+
+# docs.rs builds the default features unless told otherwise.
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
 # The adapter's client: the adapter's PDAs the instructions and segments
 # take, and the forwarder registry the submitter plugs into.
-anoma-pa-solana-client = { workspace = true }
+anoma-pa-solana-bindings = { workspace = true }
 # The generated bindings (`declare_program!` over `idls/`), and the Borsh
 # encoding of the wire formats.
 anchor-lang = { workspace = true }
@@ -68,7 +73,7 @@ default = ["solana"]
 # The instruction builders, CPI segments, PDA derivation and the deployment
 # record.
 solana = [
-  "anoma-pa-solana-client/solana",
+  "anoma-pa-solana-bindings/solana",
   "dep:solana-cluster-type",
   "dep:solana-compute-budget-interface",
   "dep:solana-ed25519-program",
@@ -83,7 +88,7 @@ solana = [
 # (`contract`), with their errors (`error`).
 rpc = [
   "solana",
-  "anoma-pa-solana-client/rpc",
+  "anoma-pa-solana-bindings/rpc",
   "dep:solana-message",
   "dep:solana-rpc-client",
   "dep:solana-rpc-client-api",

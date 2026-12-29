@@ -93,6 +93,10 @@ jobs:
       # reads that the package lacks, fails here rather than at release.
       - name: cargo publish --dry-run -p anomapay-spl-token-forwarder-bindings
         run: cargo publish --dry-run -p anomapay-spl-token-forwarder-bindings
+      # What a consumer builds: the packaged crate, without this workspace's
+      # lock file.
+      - name: A consumer builds the packaged crate
+        run: ./crates/client/consumer-check.sh
 
   anchor-build:
     name: Anchor Build

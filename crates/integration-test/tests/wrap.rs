@@ -3,9 +3,9 @@
 //! the forwarder refuses, with no tokens moved.
 
 use anchor_lang::Discriminator;
-use anoma_pa_solana_client::generated::protocol_adapter::client::args::Execute;
-use anoma_pa_solana_client::generated::protocol_adapter::events::ActionExecuted;
-use anoma_pa_solana_client::settlement::{CallAccounts, transaction_size};
+use anoma_pa_solana_bindings::generated::protocol_adapter::client::args::Execute;
+use anoma_pa_solana_bindings::generated::protocol_adapter::events::ActionExecuted;
+use anoma_pa_solana_bindings::settlement::{CallAccounts, transaction_size};
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::test_forwarder;
 use anoma_pa_testkit::transaction::Transaction;
@@ -34,9 +34,10 @@ const AMOUNT: u64 = 100_000_000;
 const NONCE: u64 = 1;
 
 /// Where a wrap segment (`build_wrap_forwarder_accounts`) passes the config,
-/// the user's token account, the escrow's, the escrow authority, the nonce
+/// the instructions sysvar, the user's token account, the escrow's, the escrow authority, the nonce
 /// bitmap and the token program.
 const CONFIG: usize = 1;
+const IX_SYSVAR: usize = 2;
 const SOURCE: usize = 5;
 const DESTINATION: usize = 6;
 const ESCROW_AUTHORITY: usize = 7;
@@ -275,6 +276,20 @@ async fn refuses_a_wrap_whose_source_is_no_token_account() -> anyhow::Result<()>
             move |accounts: &mut CallAccounts| accounts.segments[0][SOURCE].pubkey = empty
         },
         "Error Code: WrongTokenAccountMint.",
+    )
+    .await
+}
+
+// The caller check reads the instructions sysvar, so an account that the
+// submitter wrote must not stand in for it.
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_a_wrap_with_another_account_as_the_instructions_sysvar() -> anyhow::Result<()> {
+    refuses_first_wrap(
+        |_, _| {
+            let other = Pubkey::new_unique();
+            move |accounts: &mut CallAccounts| accounts.segments[0][IX_SYSVAR].pubkey = other
+        },
+        "AnchorError caused by account: ix_sysvar. Error Code: ConstraintAddress.",
     )
     .await
 }

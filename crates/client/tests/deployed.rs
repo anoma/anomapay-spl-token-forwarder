@@ -27,7 +27,7 @@ async fn the_recorded_programs_exist_and_are_executable() {
             let url = std::env::var(variable).unwrap_or_else(|_| {
                 panic!(
                     "{variable} is unset: set it to the Helius endpoint of {cluster:?} \
-                     (scripts/helius.env in the umbrella repository) and run with --ignored"
+                     and run with --ignored"
                 )
             });
             let rpc = RpcClient::new(url);

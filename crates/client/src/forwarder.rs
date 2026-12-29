@@ -14,7 +14,7 @@ use solana_pubkey::Pubkey;
 use solana_sdk_ids::{bpf_loader_upgradeable, system_program, sysvar};
 use spl_associated_token_account_interface::address::get_associated_token_address;
 
-use anoma_pa_solana_client::pda::{
+use anoma_pa_solana_bindings::pda::{
     derive_event_authority_pda, derive_program_data_address, derive_upgrade_authority_pda,
 };
 

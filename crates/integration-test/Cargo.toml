@@ -24,13 +24,12 @@ e2e = ["anoma-pa-solana-integration-test/e2e"]
 
 [dependencies]
 # The adapter's harness: pa-testkit's environments for the Solana adapter.
-# The commit of solana-protocol-adapter#220, until a release tag contains it.
-anoma-pa-solana-integration-test = { git = "https://github.com/anoma/solana-protocol-adapter", rev = "1ef9f8c322f91f9983ae9cd2390200cd7fd22187", default-features = false }
+anoma-pa-solana-integration-test = { git = "https://github.com/anoma/solana-protocol-adapter", tag = "bindings/v0.15.0", default-features = false }
 # The Anchor the harness and the programs build with: the traits of the
 # generated bindings (account decoding, discriminators).
 anchor-lang = "1.2.2"
 # The client and pa-testkit the harness pins.
-anoma-pa-solana-client = "0.16.0"
+anoma-pa-solana-bindings = "0.17.0"
 anoma-pa-testkit = { git = "https://github.com/anoma/pa-testkit", rev = "63f8ef88f21409972b31deef76710526d6be5525", default-features = false, features = [
   "fixtures",
 ] }

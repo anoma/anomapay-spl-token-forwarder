@@ -4,8 +4,8 @@
 //! chain id. The environments are the adapter client's, so one value names an
 //! environment to both clients.
 
-use anoma_pa_solana_client::addresses::DeploymentRecord;
-pub use anoma_pa_solana_client::addresses::Environment;
+use anoma_pa_solana_bindings::addresses::DeploymentRecord;
+pub use anoma_pa_solana_bindings::addresses::Environment;
 use solana_cluster_type::ClusterType;
 use solana_pubkey::Pubkey;
 use std::sync::LazyLock;

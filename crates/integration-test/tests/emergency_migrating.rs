@@ -11,9 +11,9 @@
 //! it is given: `reinitialize` moves the forwarder to that logic's ref, so
 //! the forwarder accepts its calls.
 
-use anoma_pa_solana_client::external_call::{OutputMode, SolanaExternalCall};
-use anoma_pa_solana_client::pda::derive_pa_state_pda;
-use anoma_pa_solana_client::settlement::CallAccounts;
+use anoma_pa_solana_bindings::external_call::{OutputMode, SolanaExternalCall};
+use anoma_pa_solana_bindings::pda::derive_pa_state_pda;
+use anoma_pa_solana_bindings::settlement::CallAccounts;
 use anoma_pa_solana_integration_test::envs::common::environment::Environment;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_solana_integration_test::executed::Executed;
@@ -1109,13 +1109,13 @@ async fn a_migration_refuses_an_empty_batch() -> anyhow::Result<()> {
 /// the call: what a migration whose input the client cannot decode needs.
 struct Fixed(CallAccounts);
 
-impl anoma_pa_solana_client::forwarders::Forwarder for Fixed {
+impl anoma_pa_solana_bindings::forwarders::Forwarder for Fixed {
     fn call_accounts<'a>(
         &'a self,
         _rpc: &'a solana_rpc_client::nonblocking::rpc_client::RpcClient,
         _calls: &'a [SolanaExternalCall],
         _preceding_start: usize,
-    ) -> anoma_pa_solana_client::forwarders::CallAccountsFuture<'a> {
+    ) -> anoma_pa_solana_bindings::forwarders::CallAccountsFuture<'a> {
         let accounts = self.0.clone();
         Box::pin(async move { Ok(accounts) })
     }

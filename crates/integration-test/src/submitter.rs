@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use anoma_pa_solana_client::external_call::SolanaExternalCall;
-use anoma_pa_solana_client::forwarders::{CallAccountsFuture, Forwarder};
-use anoma_pa_solana_client::settlement::CallAccounts;
+use anoma_pa_solana_bindings::external_call::SolanaExternalCall;
+use anoma_pa_solana_bindings::forwarders::{CallAccountsFuture, Forwarder};
+use anoma_pa_solana_bindings::settlement::CallAccounts;
 use anomapay_spl_token_forwarder_bindings::submitter::SplTokenForwarderCalls;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 

@@ -5,11 +5,13 @@
 //! emergency-migrating build's reads are checked in `emergency_migrating.rs`,
 //! after its incident.
 
-use anoma_pa_solana_client::contract;
+use anoma_pa_solana_bindings::contract;
 use anomapay_spl_token_forwarder_bindings::contract::SplTokenForwarderInstance;
 use anomapay_spl_token_forwarder_bindings::pda::derive_forwarder_config_pda;
 use anomapay_spl_token_forwarder_integration_test::logic::logic_ref;
-use anomapay_spl_token_forwarder_integration_test::setup::{self, Build};
+use anomapay_spl_token_forwarder_integration_test::setup::{
+    self, Build, FORWARDER_SO, executable_hash,
+};
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 use surfpool_sdk::Pubkey;
@@ -69,6 +71,15 @@ async fn every_read_answers_what_the_forwarder_was_set_up_with() -> anyhow::Resu
     anyhow::ensure!(
         owner == new_owner,
         "owner() is {owner}, the ownership was transferred to {new_owner}"
+    );
+
+    let implementation = instance.get_implementation().await?;
+    let expected_implementation = executable_hash(FORWARDER_SO);
+    println!("get_implementation: {implementation:02x?}");
+    anyhow::ensure!(
+        implementation == expected_implementation,
+        "get_implementation() is {implementation:02x?}, the deployed build's executable hash is \
+         {expected_implementation:02x?}"
     );
 
     let payer = env.protocol_adapter.payer_pubkey();

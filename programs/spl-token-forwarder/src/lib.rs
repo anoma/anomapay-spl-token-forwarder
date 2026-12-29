@@ -10,9 +10,7 @@
 //! - User authorization via Ed25519 signature over action_tree_root
 
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::instruction::{get_stack_height, TRANSACTION_LEVEL_STACK_HEIGHT};
 use anchor_lang::solana_program::program::invoke_signed;
-use solana_instructions_sysvar as ix_sysvar;
 
 pub mod ed25519;
 #[cfg(feature = "emergency-migrating")]
@@ -25,6 +23,7 @@ mod tests;
 #[cfg(feature = "emergency-migrating")]
 pub use emergency_migrating::*;
 pub use error::ErrorCode;
+use protocol_adapter::caller::is_called_by;
 use protocol_adapter::events::event_discriminator;
 use protocol_adapter::state::UPGRADE_AUTHORITY_SEED;
 pub use state::*;
@@ -305,24 +304,9 @@ pub mod spl_token_forwarder {
     ) -> Result<Vec<u8>> {
         let config = &ctx.accounts.config;
 
-        // The instructions sysvar holds only top-level instructions, so it
-        // names the program of the transaction-level instruction this call
-        // descends from. That program is the immediate caller only when this
-        // call runs one level below it; deeper, another program invoked us.
-        // Together the two checks are the analogue of EVM's
-        // msg.sender == $._protocolAdapter.
+        // EVM's `msg.sender == $._protocolAdapter`.
         require!(
-            get_stack_height() == TRANSACTION_LEVEL_STACK_HEIGHT + 1,
-            ErrorCode::ProtocolAdapterMismatch
-        );
-        let ix_sysvar_info = &ctx.accounts.ix_sysvar;
-        let current_ix_index = ix_sysvar::load_current_index_checked(ix_sysvar_info)
-            .map_err(|_| ErrorCode::ProtocolAdapterMismatch)?;
-        let current_ix =
-            ix_sysvar::load_instruction_at_checked(current_ix_index as usize, ix_sysvar_info)
-                .map_err(|_| ErrorCode::ProtocolAdapterMismatch)?;
-        require!(
-            current_ix.program_id == config.protocol_adapter,
+            is_called_by(&config.protocol_adapter, &ctx.accounts.ix_sysvar),
             ErrorCode::ProtocolAdapterMismatch
         );
         require!(logic_ref == config.logic_ref, ErrorCode::LogicRefMismatch);

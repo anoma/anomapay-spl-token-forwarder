@@ -10,13 +10,14 @@ solana = "4.3.0"
 [workspace.dependencies]
 # The adapter's Anchor release.
 anchor-lang = "1.2.2"
-# The adapter this forwarder is built against: its program crate (the state
-# layout, the upgrade helpers, the event discriminators), and its client (the
-# adapter's PDAs, the forwarder registry the submitter plugs into, the
-# deployment record's environments and parser) at the release the integration
-# tests' harness pins, so this client and the harness share one copy of it.
-protocol-adapter = { git = "https://github.com/anoma/solana-protocol-adapter", tag = "contracts/v2.0.0-rc.17", default-features = false, features = ["no-entrypoint"] }
-anoma-pa-solana-client = { version = "0.16.0", default-features = false }
+# The adapter this forwarder is built against: its program crate (the caller
+# check, the state layout, the upgrade helpers, the event discriminators), and
+# its client (the adapter's PDAs, the forwarder registry the submitter plugs
+# into, the deployment record's environments and parser) at the release the
+# integration tests' harness pins, so this client and the harness share one
+# copy of it.
+protocol-adapter = { git = "https://github.com/anoma/solana-protocol-adapter", tag = "contracts/v2.0.0-rc.18", default-features = false, features = ["no-entrypoint"] }
+anoma-pa-solana-bindings = { version = "0.17.0", default-features = false }
 
 [profile.release]
 overflow-checks = true

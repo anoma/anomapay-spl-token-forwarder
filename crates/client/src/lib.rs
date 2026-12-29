@@ -9,7 +9,7 @@
 //! [`emergency_migrating`]. The deployment record is [`addresses`], and the
 //! program at an address, with its reads and builders, is [`contract`], as
 //! anomapay-erc20-forwarder's bindings name them, with its errors
-//! ([`error`]). The adapter's own bindings are anoma-pa-solana-client's; its
+//! ([`error`]). The adapter's own bindings are anoma-pa-solana-bindings's; its
 //! `decode_cpi_event` reads the generated events.
 
 pub mod accounts;

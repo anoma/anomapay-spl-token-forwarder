@@ -4,7 +4,7 @@
 //! through settlement (wrap.rs, unwrap.rs).
 
 use anchor_lang::{InstructionData, ToAccountMetas};
-use anoma_pa_solana_client::pda::derive_event_authority_pda;
+use anoma_pa_solana_bindings::pda::derive_event_authority_pda;
 use anoma_pa_solana_integration_test::envs::local::Environment as LocalEnv;
 use anoma_pa_testkit::assert::{Needle, expect_integration_panic};
 use anomapay_spl_token_forwarder_bindings::generated::spl_token_forwarder::client::{
@@ -124,8 +124,8 @@ async fn reinitialize_refuses_the_zero_logic_ref() -> anyhow::Result<()> {
 }
 
 // Mirrors ForwarderBase.t.sol: test_forwardCall_reverts_if_the_pa_is_not_the_caller.
-// The forwarder reads the current top-level instruction's program id from the
-// instructions sysvar; a direct call sees itself, not the adapter.
+// A direct call runs at the transaction level, and the adapter's calls run one
+// level below it.
 #[tokio::test(flavor = "multi_thread")]
 async fn refuses_a_forward_call_that_is_not_a_cpi_from_the_adapter() -> anyhow::Result<()> {
     let (env, local) = setup::local().await?;
