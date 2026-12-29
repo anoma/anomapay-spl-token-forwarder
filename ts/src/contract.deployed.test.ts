@@ -22,7 +22,7 @@ function devnetUrl(): string {
   if (url === undefined || url === "") {
     throw new Error(
       "HELIUS_DEVNET_URL is unset: set HELIUS_DEVNET_URL to the Helius devnet endpoint " +
-        "(scripts/helius.env in the umbrella repository) and run npm run test:deployed",
+        "and run npm run test:deployed",
     );
   }
   return url;

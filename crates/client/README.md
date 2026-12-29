@@ -2,7 +2,7 @@
 
 # AnomaPay SPL Token Forwarder Bindings
 
-This crate provides [Rust](https://www.rust-lang.org/) bindings to the AnomaPay SPL token forwarder, which is the Solana program in this repository. The bindings for the adapter itself are in [anoma-pa-solana-client](https://github.com/anoma/anoma-pa-solana-client).
+This crate provides [Rust](https://www.rust-lang.org/) bindings to the AnomaPay SPL token forwarder, which is the Solana program in this repository. The bindings for the adapter itself are in [anoma-pa-solana-bindings](https://github.com/anoma/anoma-pa-solana-client).
 
 ## Contents of the crate
 
@@ -35,7 +35,7 @@ The module `contract` gives the program at an address, as the EVM bindings retur
 
 - `spl_token_forwarder(rpc, environment)` returns the `SplTokenForwarderInstance` that the environment records on the cluster behind `rpc`. It finds the cluster by its genesis hash.
 - `SplTokenForwarderInstance::new(address, rpc)` and `EmergencyMigratingSplTokenForwarderInstance::new(address, rpc)` take any address. `address()` returns that address.
-- Each instance answers the reads of the EVM forwarder in snake case: `get_logic_ref`, `get_protocol_adapter`, `owner`, `get_implementation`, and `version`. `get_implementation` gives the hash of the code that the forwarder runs, which is the hash in the `Upgraded` event. It gets `version` by a simulation of the `version` instruction.
+- Each instance answers the reads of the EVM forwarder in snake case: `get_logic_ref`, `get_protocol_adapter`, `owner`, `get_implementation`, and `version`. `get_implementation` gives the hash of the code that the forwarder runs, which is the hash in the `Upgraded` event. Each instance gets `version` by a simulation of the `version` instruction.
 - The emergency-migrating instance also answers `is_logic_ref_vulnerable`, `is_nullifier_migrated` and `legacy_forwarder`.
 - Each instance builds the instructions of its build at its address.
 
@@ -55,7 +55,7 @@ On macOS, remove `-s -- --daemon` from the command. In a checkout of this reposi
 
 ### Add the dependency
 
-Each `bindings/v*` tag has a release of the crate on crates.io at the version of the tag:
+Each `bindings/v*` tag from `bindings/v0.16.0` on has a release of the crate on crates.io at the version of the tag:
 
 ```toml
 anomapay-spl-token-forwarder-bindings = "0.16.0"

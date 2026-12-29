@@ -10,6 +10,10 @@ repository = "https://github.com/anoma/anomapay-spl-token-forwarder"
 # crate does not carry those.
 exclude = ["tests/addresses.rs", "tests/cross_package_fixture.rs", "consumer-check.sh"]
 
+# docs.rs builds the default features unless told otherwise.
+[package.metadata.docs.rs]
+all-features = true
+
 [dependencies]
 # The adapter's client: the adapter's PDAs the instructions and segments
 # take, and the forwarder registry the submitter plugs into.
