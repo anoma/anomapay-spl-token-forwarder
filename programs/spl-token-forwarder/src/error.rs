@@ -17,17 +17,13 @@ pub enum ErrorCode {
     #[msg("Invalid input length")]
     InvalidInputLength = 1,
 
-    #[msg("Invalid token account data - too short or malformed")]
-    InvalidTokenAccountData,
-
+    /// Numbered 3: 2 is unused.
     #[msg("Insufficient remaining accounts - check logs for expected count")]
-    InsufficientRemainingAccounts,
+    InsufficientRemainingAccounts = 3,
 
-    #[msg("Invalid token program - expected SPL Token program ID")]
-    InvalidTokenProgram,
-
+    /// Numbered 5: 4 is unused.
     #[msg("Token account owner mismatch - the account does not belong to the party the transfer names")]
-    WrongTokenAccountOwner,
+    WrongTokenAccountOwner = 5,
 
     #[msg("Token account mint mismatch - the account does not hold the mint the transfer names")]
     WrongTokenAccountMint,
@@ -76,11 +72,9 @@ pub enum ErrorCode {
     #[msg("Zero logic ref not allowed")]
     ZeroLogicRefNotAllowed,
 
-    #[msg("Invalid escrow authority")]
-    InvalidEscrowAuthority,
-
+    /// Numbered 21: 20 is unused.
     #[msg("Invalid nonce bitmap PDA - doesn't match derived address")]
-    InvalidNonceBitmapPda,
+    InvalidNonceBitmapPda = 21,
 
     #[msg(
         "Nonce bitmap account does not exist - create it with init_nonce_bitmap before the wrap"

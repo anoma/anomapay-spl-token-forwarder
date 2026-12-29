@@ -34,11 +34,17 @@ const AMOUNT: u64 = 100_000_000;
 const NONCE: u64 = 1;
 
 /// Where a wrap segment (`build_wrap_forwarder_accounts`) passes the config,
-/// the user's token account, the escrow's and the nonce bitmap.
+/// the user's token account, the escrow's, the escrow authority, the nonce
+/// bitmap and the token program.
 const CONFIG: usize = 1;
 const SOURCE: usize = 5;
 const DESTINATION: usize = 6;
+const ESCROW_AUTHORITY: usize = 7;
 const NONCE_BITMAP: usize = 8;
+const TOKEN_PROGRAM: usize = 9;
+
+/// The runtime's refusal of a call that names an account it was not passed.
+const MISSING_ACCOUNT: &str = "An account required by the instruction is missing";
 
 /// The local environment with the forwarder, and the owner of the resources
 /// its wraps create.
@@ -256,6 +262,45 @@ async fn refuses_a_wrap_whose_source_the_signing_user_does_not_own() -> anyhow::
         move |accounts| accounts.segments[0][SOURCE].pubkey = other,
         "Error Code: WrongTokenAccountOwner.",
         &unmoved,
+    )
+    .await
+}
+
+// An address without an account has no data to hold a mint.
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_a_wrap_whose_source_is_no_token_account() -> anyhow::Result<()> {
+    refuses_first_wrap(
+        |_, _| {
+            let empty = Pubkey::new_unique();
+            move |accounts: &mut CallAccounts| accounts.segments[0][SOURCE].pubkey = empty
+        },
+        "Error Code: WrongTokenAccountMint.",
+    )
+    .await
+}
+
+// The transfer names the escrow authority and the token program itself, so
+// the runtime refuses it when the submitter passes others.
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_a_wrap_without_the_escrow_authority() -> anyhow::Result<()> {
+    refuses_first_wrap(
+        |_, _| {
+            let other = Pubkey::new_unique();
+            move |accounts: &mut CallAccounts| accounts.segments[0][ESCROW_AUTHORITY].pubkey = other
+        },
+        MISSING_ACCOUNT,
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_a_wrap_without_the_token_program() -> anyhow::Result<()> {
+    refuses_first_wrap(
+        |_, _| {
+            let other = Pubkey::new_unique();
+            move |accounts: &mut CallAccounts| accounts.segments[0][TOKEN_PROGRAM].pubkey = other
+        },
+        MISSING_ACCOUNT,
     )
     .await
 }

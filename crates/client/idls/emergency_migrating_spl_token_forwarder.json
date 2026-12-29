@@ -817,19 +817,9 @@
       "msg": "Invalid input length"
     },
     {
-      "code": 6002,
-      "name": "InvalidTokenAccountData",
-      "msg": "Invalid token account data - too short or malformed"
-    },
-    {
       "code": 6003,
       "name": "InsufficientRemainingAccounts",
       "msg": "Insufficient remaining accounts - check logs for expected count"
-    },
-    {
-      "code": 6004,
-      "name": "InvalidTokenProgram",
-      "msg": "Invalid token program - expected SPL Token program ID"
     },
     {
       "code": 6005,
@@ -895,11 +885,6 @@
       "code": 6019,
       "name": "ZeroLogicRefNotAllowed",
       "msg": "Zero logic ref not allowed"
-    },
-    {
-      "code": 6020,
-      "name": "InvalidEscrowAuthority",
-      "msg": "Invalid escrow authority"
     },
     {
       "code": 6021,
